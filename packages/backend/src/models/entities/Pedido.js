@@ -22,13 +22,10 @@ export class Pedido {
         this.items = pedidoData.items
         this.moneda = pedidoData.moneda
         this.direccionEntrega = pedidoData.direccionEntrega
-        this.estado = pedidoData.estadoPedido
+        this.estado = EstadoPedido.PENDIENTE
         this.fechaDeCreacion = pedidoData.fecha || new Date()
-        this.historialEstado = pedidoData.historial
+        this.historialEstado = []
     }
-
-    // consideracion: podriamos tomar como que siempre que se crea un pedido arranca
-    // en pendiente
 
     calcularTotal() {
         return this.items.reduce((total, item) => total += item.subTotal(), 0)
