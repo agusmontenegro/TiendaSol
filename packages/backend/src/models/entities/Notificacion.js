@@ -1,9 +1,12 @@
+import crypto from "crypto";
+
 export class Notificacion {
-    constructor(datos) {
-        this.id = datos.id
-        this.usuarioDestino = datos.usuarioDestino
-        this.mensaje = datos.mensaje
-        this.fechaAlta = datos.fechaAlta
+
+    constructor(notificacion) {
+        this.id = notificacion.id || crypto.randomUUID();
+        this.usuarioDestino = notificacion.usuarioDestino
+        this.mensaje = notificacion.mensaje
+        this.fechaAlta = notificacion.fechaAlta
         this.leida = false
         this.fechaLeida = undefined
     }

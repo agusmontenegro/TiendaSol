@@ -1,10 +1,12 @@
-import { EstadoPedido } from "./Pedido"
+import { EstadoPedido } from "./Pedido.js"
+import { Notificacion } from "./Notificacion.js"
+import crypto from "crypto";
 
 export class FactoryNotificacion {
     constructor() { }
 
     crearSegunEstadoPedido(estado) {
-        switch (estado) {
+        switch (estado.toLowerCase()) {
             case EstadoPedido.PENDIENTE:
                 return "El pedido esta pendiente de confirmación."
             case EstadoPedido.CONFIRMADO:
@@ -24,6 +26,17 @@ export class FactoryNotificacion {
     }
 
     crearSegunPedido(pedido) {
+        if (!pedido) {
+            throw new Error("Pedido inválido.");
+        }
 
+        const mensaje = this.crearSegunEstadoPedido(pedido.estado);
+
+        return new Notificacion({
+            id: crypto.randomUUID(),
+            usuarioDestino: pedido.comprador,
+            mensaje: mensaje,
+            fechaAlta: new Date()
+        });
     }
 }

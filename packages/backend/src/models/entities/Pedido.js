@@ -1,4 +1,4 @@
-import { CambioEstadoPedido } from "./CambioEstadoPedido"
+import { CambioEstadoPedido } from "./CambioEstadoPedido.js"
 
 export const EstadoPedido = Object.freeze({
     PENDIENTE: "pendiente",
@@ -32,9 +32,11 @@ export class Pedido {
     }
 
     actualizarEstado(nuevoEstado, quien, motivo) {
-        if (!EstadoPedido.hasOwnProperty(nuevoEstado)) throw new Error(`Error al actualizarEstado. Estado no reconocido: ${nuevoEstado}`);
+        if (!EstadoPedido.hasOwnProperty(nuevoEstado))
+            throw new Error(`Error al actualizarEstado. Estado no reconocido: ${nuevoEstado}`);
 
         const cambioEstado = new CambioEstadoPedido({ estado: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
+        this.estado = nuevoEstado;
         this.historialEstado.push(cambioEstado)
     }
 

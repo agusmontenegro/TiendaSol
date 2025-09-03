@@ -1,5 +1,5 @@
-export class Producto{
-    constructor(productoData){
+export class Producto {
+    constructor(productoData) {
         this.id = productoData.id
         this.vendedor = productoData.vendedor
         this.titulo = productoData.titulo
@@ -12,16 +12,18 @@ export class Producto{
         this.activo = productoData.activo
     }
 
-    estaDisponible(cantidad){
+    estaDisponible(cantidad) {
         return cantidad <= this.stock
     }
 
-    reducirStock(cantidad){
-        if(cantidad > this.stock) throw new Error("Stock insuficiente para la cantidad requerida")
+    reducirStock(cantidad) {
+        if (cantidad > this.stock)
+            throw new Error("Stock insuficiente para la cantidad requerida")
+
         this.stock -= cantidad
     }
 
-    aumentarStock(cantidad){
+    aumentarStock(cantidad) {
         this.stock += cantidad
     }
 }
