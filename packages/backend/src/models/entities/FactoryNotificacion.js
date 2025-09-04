@@ -1,42 +1,46 @@
-import { EstadoPedido } from "./Pedido.js"
-import { Notificacion } from "./Notificacion.js"
-import crypto from "crypto";
+import { Notificacion } from "./Notificacion"
+import crypto from "crypto"
+
+export const NotificationLocale = {
+    en: {
+        "pendiente": "Your order is pending confirmation.",
+        "confirmado": "Your order has been confirmed.",
+        "en_preparacion": "Your order is in preparation.",
+        "enviado": "Your order is being shipped.",
+        "entregado": "Your order has been delivered.",
+        "cancelado": "Your order was canceled."
+    },
+    es: {
+        "pendiente": "Tu pedido está pendiente de confirmación.",
+        "confirmado": "Tu pedido fue confirmado.",
+        "en_preparacion": "Tu pedido está en preparación.",
+        "enviado": "Tu pedido está siendo enviado.",
+        "entregado": "Tu pedido fue entregado.",
+        "cancelado": "Tu pedido fue cancelado.",
+    }
+}
+
 
 export class FactoryNotificacion {
-    constructor() { }
+    constructor(locale) {
+        this.locale = locale
+    }
 
     crearSegunEstadoPedido(estado) {
-        switch (estado.toLowerCase()) {
-            case EstadoPedido.PENDIENTE:
-                return "El pedido esta pendiente de confirmación."
-            case EstadoPedido.CONFIRMADO:
-                return "El pedido fue confirmado."
-            case EstadoPedido.EN_PREPARACION:
-                return "El pedido está en preparación."
-            case EstadoPedido.ENVIADO:
-                return "El pedido está siendo enviado."
-            case EstadoPedido.ENTREGADO:
-                return "El pedido fue entregado."
-            case EstadoPedido.CANCELADO:
-                return "El pedido fue cancelado."
-
-            default:
-                throw new Error(`Error al crearNotificacion. Estado no reconocido: ${estado}`);
-        }
+        if (!(this.locale in NotificationLocale)) throw new Error(`Error al crearSegunEstadoPedido. Locale no soportado: ${this.locale}`);
+        const selectedLocale = NotificationLocale[this.locale]
+        if (!(estado in selectedLocale)) throw new Error(`Error al crearSegunEstadoPedido. Estado no reconocido: ${estado}`);
+        return selectedLocale[estado]
     }
 
     crearSegunPedido(pedido) {
-        if (!pedido) {
-            throw new Error("Pedido inválido.");
-        }
-
-        const mensaje = this.crearSegunEstadoPedido(pedido.estado);
+        if (!pedido) throw new Error("Pedido inválido.");
 
         return new Notificacion({
             id: crypto.randomUUID(),
-            usuarioDestino: pedido.comprador,
-            mensaje: mensaje,
-            fechaAlta: new Date()
+            usuarioDestino: pedido.comprador.email,
+            mensaje: this.crearSegunEstadoPedido(pedido.estado),
+            fechaAlta: new Date().toISOString()
         });
     }
 }
