@@ -1,4 +1,4 @@
-export class itemPedido{
+export class ItemPedido{
     constructor(itemData){
         this.producto = itemData.producto
         this.cantidad = itemData.cantidad

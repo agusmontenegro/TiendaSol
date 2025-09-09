@@ -1,26 +1,13 @@
 import { CambioEstadoPedido } from "./CambioEstadoPedido.js"
 
-export const EstadoPedido = Object.freeze({
-    PENDIENTE: "pendiente",
-    CONFIRMADO: "confirmado",
-    EN_PREPARACION: "en_preparacion",
-    ENVIADO: "enviado",
-    ENTREGADO: "entregado",
-    CANCELADO: "cancelado"
-});
-export const Moneda = Object.freeze({
-    PESO_ARG: "peso_arg",
-    DOLAR_USA: "dolar_usa",
-    REAL: "real"
-});
-
 export class Pedido {
     // uso un objeto pedidoData para evitar el code smell de parametros largos
     constructor(pedidoData) {
-        this.id = pedidoData.id
+        this.id
         this.comprador = pedidoData.comprador
-        this.items = pedidoData.items
+        this.items = []
         this.moneda = pedidoData.moneda
+        this.total = 0
         this.direccionEntrega = pedidoData.direccionEntrega
         this.estado = EstadoPedido.PENDIENTE
         this.fechaDeCreacion = pedidoData.fecha || new Date()
@@ -28,7 +15,7 @@ export class Pedido {
     }
 
     calcularTotal() {
-        return this.items.reduce((total, item) => total += item.subTotal(), 0)
+        this.total = this.items.reduce((total, item) => total += item.subTotal(), 0)
     }
 
     actualizarEstado(nuevoEstado, quien, motivo) {
