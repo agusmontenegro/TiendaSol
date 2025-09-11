@@ -1,4 +1,4 @@
-import { Notificacion } from "./Notificacion"
+import { Notificacion } from "./notificacion"
 import crypto from "crypto"
 
 export const NotificationLocale = {
