@@ -1,9 +1,11 @@
+import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
+
 export class Email {
     constructor(email) {
         this.email = email;
 
         if (!this.esValido()) {
-            throw new Error(`Email inválido: ${email}`);
+            throw new FormatoInvalido(email);
         }
     }
 
