@@ -1,6 +1,5 @@
 import { CampoRequerido } from "../../../errors/campoRequerido.js";
 import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
-import { Email } from "./email.js"
 import { TipoUsuario } from "./tipoUsuario.js";
 
 export class Usuario {
@@ -18,7 +17,7 @@ export class Usuario {
         }
 
         this.nombre = usuarioData.nombre
-        this.email = usuarioData.email ? new Email(usuarioData.email) : null;
+        this.email = usuarioData.email || null;
         this.telefono = usuarioData.telefono || null
         this.tipo = usuarioData.tipo
         this.fechaAlta = usuarioData.fechaAlta || new Date()

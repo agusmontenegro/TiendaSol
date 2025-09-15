@@ -1,4 +1,5 @@
 import dotenv from "dotenv"
+dotenv.config();
 import express from "express"
 import { Server } from "./server.js"
 
@@ -15,11 +16,13 @@ import { UsuarioController } from "./src/controllers/usuarioController.js"
 import { UsuarioService } from "./src/services/usuarioService.js"
 import { UsuarioRepository } from "./src/models/repositories/usuarioRepository.js"
 import { UsuarioMapper } from "./src/mappers/usuarioMapper.js"
+import { connectDB } from "./src/utils/db/conn.js";
 
 const app = express()
 app.use(express.json())
 
-dotenv.config();
+await connectDB()
+
 const port = process.env.SERVER_PORT || 3000
 
 const server = new Server(app, port)

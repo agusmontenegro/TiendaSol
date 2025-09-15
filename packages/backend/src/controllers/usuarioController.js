@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { FormatoInvalido } from "../errors/formatoInvalido.js";
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 
@@ -46,9 +47,9 @@ export class UsuarioController {
   async buscarPorId(req, res) {
     const { usuarioId } = req.params;
 
-    if (isNaN(Number(usuarioId))) {
+    if (!isValidObjectId(usuarioId))
       throw new FormatoInvalido(usuarioId)
-    }
+
 
     const usuario = await this.usuarioService.buscarPorId(usuarioId);
     res.status(200).json(usuario);
@@ -57,9 +58,9 @@ export class UsuarioController {
   async eliminar(req, res) {
     const { usuarioId } = req.params;
 
-    if (isNaN(Number(usuarioId))) {
+    if (!isValidObjectId(usuarioId))
       throw new FormatoInvalido(usuarioId)
-    }
+
 
     const usuarioEliminado = await this.usuarioService.eliminar(usuarioId);
     res.status(200).json(usuarioEliminado);
