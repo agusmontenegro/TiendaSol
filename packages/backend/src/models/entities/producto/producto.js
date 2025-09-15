@@ -16,7 +16,7 @@ export class Producto {
             throw new Error("El campo Moneda es obligatorio")
         }
 
-        if (!Object.values(Moneda).includes(productoData.moneda)) {
+        if (!Object.values(Moneda).includes(productoData.moneda.toLowerCase())) {
             throw new Error(`Tipo de moneda es inválido: ${productoData.moneda}`);
         }
 

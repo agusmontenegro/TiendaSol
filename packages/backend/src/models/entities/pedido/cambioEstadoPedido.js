@@ -6,7 +6,7 @@ export class CambioEstadoPedido {
             throw new Error("El campo estado es obligatorio")
         }
 
-        if (!Object.values(EstadoPedido).includes(cambioEstadoData.estadoPedido)) {
+        if (!Object.values(EstadoPedido).includes(cambioEstadoData.estadoPedido.toLowerCase())) {
             throw new Error(`Tipo de estado es inválido: ${cambioEstadoData.estadoPedido}`);
         }
 

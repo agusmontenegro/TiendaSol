@@ -1,5 +1,5 @@
 import { EstadoPedido } from "./estadoPedido.js"
-import { CambioEstadoPedido } from "./CambioEstadoPedido.js"
+import { CambioEstadoPedido } from "./cambioEstadoPedido.js"
 import { TransicionesDeEstado } from "./estadoPedido.js";
 
 export class Pedido {
