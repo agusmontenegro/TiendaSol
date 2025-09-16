@@ -1,4 +1,4 @@
-import { Moneda } from "../moneda.js";
+import { Moneda } from "../Moneda.js";
 
 export class Producto {
     constructor(productoData) {

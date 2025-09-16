@@ -12,7 +12,7 @@ const usuarioSchema = new mongoose.Schema({
         required: false,
         validate: {
             validator: function (v) {
-                return /^.+@.+\..+$/.test(v); // Or use your own regex
+                return /^.+@.+\..+$/.test(v);
             },
             message: props => FormatoInvalido(props.value)
         }
@@ -24,7 +24,7 @@ const usuarioSchema = new mongoose.Schema({
     tipo: {
         type: String,
         required: true,
-        enum: Object.values(TipoUsuario), // Valida que el valor esté en el enumerado
+        enum: Object.values(TipoUsuario), // valida que el valor esté en el enumerado
     },
     fechaAlta: {
         type: Date,

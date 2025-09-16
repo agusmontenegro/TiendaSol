@@ -1,5 +1,4 @@
 import { UsuarioModel } from "../schemas/UsuarioSchema.js";
-import { RecursoNoExistente } from "../../errors/recursoNoExistente.js";
 
 export class UsuarioRepository {
     constructor(usuarioMapper) {
@@ -8,8 +7,6 @@ export class UsuarioRepository {
 
     async buscarPorId(id) {
         const documento = await UsuarioModel.findById(id).lean();
-        if (!documento)
-            return new RecursoNoExistente("usuario", id)
         return this.usuarioMapper.mapToUsuario(documento);
     }
 
@@ -48,9 +45,6 @@ export class UsuarioRepository {
 
     async eliminar(id) {
         const usuarioEliminado = await UsuarioModel.findByIdAndDelete(id)
-        if (!usuarioEliminado)
-            return new RecursoNoExistente("usuario", id)
-
         return this.usuarioMapper.mapToUsuario(usuarioEliminado);;
     }
 }
