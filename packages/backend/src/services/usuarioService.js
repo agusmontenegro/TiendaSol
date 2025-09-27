@@ -2,9 +2,8 @@ import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { Usuario } from "../models/entities/usuario/usuario.js";
 
 export class UsuarioService {
-
   constructor(usuarioRepository) {
-    this.usuarioRepository = usuarioRepository
+    this.usuarioRepository = usuarioRepository;
   }
 
   async buscarTodos(page, limit, filtros) {
@@ -65,9 +64,7 @@ export class UsuarioService {
   async buscarPorId(id) {
     const usuario = await this.usuarioRepository.buscarPorId(id);
 
-    if (!usuario) {
-      throw new RecursoNoExistente("Usuario", id);
-    }
+    if (!usuario) throw new RecursoNoExistente("Usuario", id);
 
     return usuario;
   }
@@ -77,7 +74,7 @@ export class UsuarioService {
       nombre: nuevoUsuarioJSON.nombre,
       email: nuevoUsuarioJSON.email,
       telefono: nuevoUsuarioJSON.telefono,
-      tipo: nuevoUsuarioJSON.tipo
+      tipo: nuevoUsuarioJSON.tipo,
     });
 
     const usuarioGuardado = await this.usuarioRepository.crear(nuevoUsuario);
@@ -93,5 +90,4 @@ export class UsuarioService {
 
     return usuarioEliminado;
   }
-
 }

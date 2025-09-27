@@ -1,8 +1,10 @@
 import mongoose from 'mongoose';
 import { TipoUsuario } from '../entities/usuario/tipoUsuario.js';
 import { FormatoInvalido } from '../../errors/formatoInvalido.js';
+import { Usuario } from '../entities/usuario/usuario.js';
+import { esTipoUsuarioValido } from '../../utils/helpers.js';
 
-const usuarioSchema = new mongoose.Schema({
+export const usuarioSchema = new mongoose.Schema({
     nombre: {
         type: String,
         required: true,
@@ -31,5 +33,13 @@ const usuarioSchema = new mongoose.Schema({
         default: Date.now(),
     },
 });
+
+usuarioSchema.statics.findByRol = function (rol) {
+    if (!esTipoUsuarioValido(rol)) throw new Error(`In findByRol: Rol '${rol}' invalido`);
+    return this.find({ tipo: rol })
+}
+
+usuarioSchema.loadClass(Usuario)
+
 
 export const UsuarioModel = mongoose.model('Usuario', usuarioSchema);

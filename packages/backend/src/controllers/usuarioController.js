@@ -31,9 +31,7 @@ export class UsuarioController {
 
     const usuariosPaginados = await this.usuarioService.buscarTodos(page, limit, filtros);
 
-    if (usuariosPaginados === null) {
-      return res.status(204).send();
-    }
+    if (usuariosPaginados === null) return res.status(204).send();
 
     res.status(200).json(usuariosPaginados);
   }

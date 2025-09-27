@@ -1,14 +1,11 @@
 import mongoose from "mongoose";
 import { Moneda } from "../entities/Moneda.js";
-import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
-import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
-import { ItemPedido } from "../entities/pedido/itemPedido.js";
-import { Usuario } from "../entities/usuario/usuario.js";
-import { Categoria } from "../entities/producto/categoria.js";
+import { Producto } from "../entities/producto/producto.js";
+import { usuarioSchema } from "./UsuarioSchema.js";
 
 const productoSchema = new mongoose.Schema({
   vendedor: {
-    type: Usuario,
+    type: usuarioSchema,
     required: true,
   },
   titulo: {
@@ -21,7 +18,8 @@ const productoSchema = new mongoose.Schema({
   },
   categorias: [
     {
-      type: Categoria,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Categoria",
       default: [],
     },
   ],
@@ -49,5 +47,23 @@ const productoSchema = new mongoose.Schema({
     required: true,
   },
 });
+
+productoSchema.statics.findActivos = function () {
+  return this.find({ activo: true })
+}
+productoSchema.statics.findConStock = function () {
+  return this.find().gt("stock", 0)
+}
+
+productoSchema.pre(/^find/, function (next) {
+  this.populate('categorias', '');
+  next();
+});
+
+productoSchema.methods.toJSON = function () {
+  return this.toObject()
+}
+
+productoSchema.loadClass(Producto)
 
 export const ProductoModel = mongoose.model("Producto", productoSchema);

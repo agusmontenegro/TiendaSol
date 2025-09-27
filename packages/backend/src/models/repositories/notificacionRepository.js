@@ -1,10 +1,6 @@
 import { NotificacionModel } from "../schemas/NotificacionSchema.js";
 
 export class NotificacionRepository {
-  constructor(notificacionMapper) {
-    this.notificacionMapper = notificacionMapper;
-  }
-
   async buscarPorId(id) {
     const notificacion = await NotificacionModel.findById(id);
     return this.notificacionMapper.mapToNotificacion(notificacion);

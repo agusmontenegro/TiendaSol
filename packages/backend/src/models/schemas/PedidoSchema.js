@@ -4,10 +4,12 @@ import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
 import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../entities/pedido/itemPedido.js";
 import { Usuario } from "../entities/usuario/usuario.js";
+import { Pedido } from "../entities/pedido/pedido.js";
+import { usuarioSchema } from "./UsuarioSchema.js";
 
 const pedidoSchema = new mongoose.Schema({
   comprador: {
-    type: Usuario,
+    type: usuarioSchema,
     required: true,
   },
   items: [
@@ -46,5 +48,15 @@ const pedidoSchema = new mongoose.Schema({
     },
   ],
 });
+
+pedidoSchema.statics.findByEstado = function (estado) {
+  return this.find({ estado })
+}
+
+pedidoSchema.statics.findByComprador = function (compradorId) {
+  return this.find({ 'comprador._id': compradorId })
+}
+
+pedidoSchema.loadClass(Pedido)
 
 export const PedidoModel = mongoose.model("Pedido", pedidoSchema);

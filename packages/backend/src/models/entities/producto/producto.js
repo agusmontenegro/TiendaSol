@@ -1,4 +1,4 @@
-import { Moneda } from "../Moneda.js";
+import { esMonedaValida } from "../../../utils/helpers.js";
 
 export class Producto {
     constructor(productoData) {
@@ -16,7 +16,7 @@ export class Producto {
             throw new Error("El campo Moneda es obligatorio")
         }
 
-        if (!Object.values(Moneda).includes(productoData.moneda.toLowerCase())) {
+        if (!esMonedaValida(productoData.moneda.toLowerCase())) {
             throw new Error(`Tipo de moneda es inválido: ${productoData.moneda}`);
         }
 

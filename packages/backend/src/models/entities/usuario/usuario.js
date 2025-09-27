@@ -1,5 +1,6 @@
 import { CampoRequerido } from "../../../errors/campoRequerido.js";
 import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
+import { esTipoUsuarioValido } from "../../../utils/helpers.js";
 import { TipoUsuario } from "./tipoUsuario.js";
 
 export class Usuario {
@@ -12,7 +13,7 @@ export class Usuario {
             throw new CampoRequerido("tipo");
         }
 
-        if (!Object.values(TipoUsuario).includes(usuarioData.tipo.toLowerCase())) {
+        if (!esTipoUsuarioValido(usuarioData.tipo.toLowerCase())) {
             throw new FormatoInvalido(usuarioData.tipo);
         }
 

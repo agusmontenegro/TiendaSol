@@ -1,13 +1,9 @@
 import { UsuarioModel } from "../schemas/UsuarioSchema.js";
 
 export class UsuarioRepository {
-    constructor(usuarioMapper) {
-        this.usuarioMapper = usuarioMapper;
-    }
-
     async buscarPorId(id) {
-        const documento = await UsuarioModel.findById(id).lean();
-        return this.usuarioMapper.mapToUsuario(documento);
+        const documento = await UsuarioModel.findById(id);
+        return documento;
     }
 
     async buscarTodos(filtros) {
@@ -17,9 +13,7 @@ export class UsuarioRepository {
         if (tipo) query.tipo = tipo
 
         const usuarios = await UsuarioModel.find(query)
-        let usuariosADevolver = this.usuarioMapper.mapToUsuarios(usuarios);
-
-        return usuariosADevolver;
+        return usuarios;
     }
 
     async buscarPorPagina(page, limit, filtros) {
@@ -30,7 +24,7 @@ export class UsuarioRepository {
 
         const skip = (page - 1) * limit
         const usuarios = await UsuarioModel.find(query).limit(limit).skip(skip)
-        return this.usuarioMapper.mapToUsuarios(usuarios)
+        return usuarios
     }
 
     async contarTodos() {
@@ -40,11 +34,11 @@ export class UsuarioRepository {
 
     async crear(usuario) {
         const nuevoDocumento = await UsuarioModel.create(usuario);
-        return this.usuarioMapper.mapToUsuario(nuevoDocumento);
+        return nuevoDocumento;
     }
 
     async eliminar(id) {
         const usuarioEliminado = await UsuarioModel.findByIdAndDelete(id)
-        return this.usuarioMapper.mapToUsuario(usuarioEliminado);;
+        return usuarioEliminado;
     }
 }

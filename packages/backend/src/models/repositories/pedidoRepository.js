@@ -1,10 +1,6 @@
 import { PedidoModel } from "../schemas/PedidoSchema.js";
 
 export class PedidoRepository {
-    constructor(pedidoMapper) {
-        this.pedidoMapper = pedidoMapper;
-    }
-
     async buscarPorId(id) {
         const documento = await PedidoModel.findById(id).lean();
         return this.pedidoMapper.mapToPedido(documento);
@@ -46,5 +42,5 @@ export class PedidoRepository {
         const productoEliminado = await PedidoModel.findByIdAndDelete(id)
         return this.pedidoMapper.mapToPedido(productoEliminado);;
     }
-    
+
 }
