@@ -1,6 +1,7 @@
 import { EstadoPedido } from "./estadoPedido.js"
-import { CambioEstadoPedido } from "./CambioEstadoPedido.js"
+import { CambioEstadoPedido } from "./cambioEstadoPedido.js"
 import { TransicionesDeEstado } from "./estadoPedido.js";
+import { esEstadoValido } from "../../../utils/helpers.js";
 
 export class Pedido {
     constructor(pedidoData) {
@@ -32,7 +33,7 @@ export class Pedido {
             throw new Error("Para realizar cambios de estado el nuevo estado no debe ser nulo")
         }
 
-        if (!Object.values(EstadoPedido).includes(nuevoEstado)) {
+        if (!esEstadoValido(nuevoEstado)) {
             throw new Error(`El nuevo estado es inválido: ${nuevoEstado}`);
         }
 

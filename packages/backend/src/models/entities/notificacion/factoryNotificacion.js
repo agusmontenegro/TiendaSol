@@ -1,5 +1,4 @@
-import { Notificacion } from "./notificacion"
-import crypto from "crypto"
+import { Notificacion } from "./notificacion.js"
 
 export const NotificationLocale = {
     en: {
@@ -20,24 +19,28 @@ export const NotificationLocale = {
     }
 }
 
-
 export class FactoryNotificacion {
     constructor(locale) {
         this.locale = locale
     }
 
     crearSegunEstadoPedido(estado) {
-        if (!(this.locale in NotificationLocale)) throw new Error(`Error al crearSegunEstadoPedido. Locale no soportado: ${this.locale}`);
+        if (!(this.locale in NotificationLocale))
+            throw new Error(`Error al crearSegunEstadoPedido. Locale no soportado: ${this.locale}`);
+
         const selectedLocale = NotificationLocale[this.locale]
-        if (!(estado in selectedLocale)) throw new Error(`Error al crearSegunEstadoPedido. Estado no reconocido: ${estado}`);
+
+        if (!(estado in selectedLocale))
+            throw new Error(`Error al crearSegunEstadoPedido. Estado no reconocido: ${estado}`);
+
         return selectedLocale[estado]
     }
 
     crearSegunPedido(pedido) {
-        if (!pedido) throw new Error("Pedido inválido.");
+        if (!pedido)
+            throw new Error("Pedido inválido.");
 
         return new Notificacion({
-            id: crypto.randomUUID(),
             usuarioDestino: pedido.comprador.email,
             mensaje: this.crearSegunEstadoPedido(pedido.estado),
             fechaAlta: new Date().toISOString()

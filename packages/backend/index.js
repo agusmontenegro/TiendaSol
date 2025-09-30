@@ -1,25 +1,47 @@
-import "dotenv/config";
-import express from "express";
-import cors from "cors";
+import dotenv from "dotenv"
+dotenv.config();
+import express from "express"
+import { Server } from "./server.js"
 
-const app = express();
-app.use(express.json());
-app.use(
-  cors({
-    origin: process.env.ALLOWED_ORIGINS
-      ? process.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
-      : true,
-  }),
-);
+import routes from "./src/routes/routes.js"
 
-app.get("/hello", (req, res) => {
-  res.json({ message: "hello world" });
-});
+import { HealthController } from "./src/controllers/healthController.js"
 
-app.get("/health", (req, res) => {
-  res.json({ message: "Todo ok" }).status(200);
-});
+import { NotificacionController } from "./src/controllers/notificacionController.js"
+import { NotificacionService } from "./src/services/notificacionService.js"
+import { NotificacionRepository } from "./src/models/repositories/notificacionRepository.js"
 
-app.listen(process.env.SERVER_PORT, () => {
-  console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
-});
+import { UsuarioController } from "./src/controllers/usuarioController.js"
+import { UsuarioService } from "./src/services/usuarioService.js"
+import { UsuarioRepository } from "./src/models/repositories/usuarioRepository.js"
+import { connectDB } from "./src/utils/db/conn.js";
+
+const app = express()
+app.use(express.json())
+
+await connectDB()
+
+const port = process.env.SERVER_PORT || 3000
+
+const server = new Server(app, port)
+
+//Health
+const healthController = new HealthController()
+server.setController(HealthController, healthController)
+
+//Notificacion
+const notificacionRepository = new NotificacionRepository()
+const notificacionService = new NotificacionService(notificacionRepository)
+const notificacionController = new NotificacionController(notificacionService)
+server.setController(NotificacionController, notificacionController)
+
+//Usuario
+const usuarioRepository = new UsuarioRepository()
+const usuarioService = new UsuarioService(usuarioRepository)
+const usuarioController = new UsuarioController(usuarioService)
+server.setController(UsuarioController, usuarioController)
+
+
+routes.forEach(route => server.addRoute(route))
+server.configureRoutes();
+server.launch();
