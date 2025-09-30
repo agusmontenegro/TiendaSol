@@ -30,9 +30,6 @@ export class UsuarioController {
     const filtros = req.query;
 
     const usuariosPaginados = await this.usuarioService.buscarTodos(page, limit, filtros);
-
-    if (usuariosPaginados === null) return res.status(204).send();
-
     res.status(200).json(usuariosPaginados);
   }
 
@@ -48,8 +45,11 @@ export class UsuarioController {
     if (!isValidObjectId(usuarioId))
       throw new FormatoInvalido(usuarioId)
 
-
     const usuario = await this.usuarioService.buscarPorId(usuarioId);
+
+    if (!usuario)
+      throw new RecursoNoExistente("Usuario", usuarioId);
+
     res.status(200).json(usuario);
   }
 
@@ -59,36 +59,32 @@ export class UsuarioController {
     if (!isValidObjectId(usuarioId))
       throw new FormatoInvalido(usuarioId)
 
+    const usuario = await this.usuarioService.buscarPorId(usuarioId);
+
+    if (!usuario)
+      throw new RecursoNoExistente("Usuario", usuarioId);
 
     const usuarioEliminado = await this.usuarioService.eliminar(usuarioId);
     res.status(200).json(usuarioEliminado);
   }
 
-  // async actualizar(req, res) {
-  //   const resultId = idTransform.safeParse(req.params.id);
+  async actualizar(req, res) {
+    const { usuarioId } = req.params;
+    const body = req.body;
 
-  //   if (resultId.error) {
-  //     res.status(400).json(resultId.error.issues);
-  //     return;
-  //   }
+    if (!isValidObjectId(usuarioId))
+      throw new FormatoInvalido(usuarioId)
 
-  //   const id = resultId.data;
+    const usuario = await this.usuarioService.buscarPorId(usuarioId);
 
-  //   const body = req.body;
-  //   const resultBody = alojamientoSchema.safeParse(body);
+    if (!usuario)
+      throw new RecursoNoExistente("Usuario", usuarioId);
 
-  //   const alojamientoActualizado = await this.alojamientoService.actualizar(
-  //     id,
-  //     resultBody.data
-  //   );
+    const usuarioActualizado = await this.usuarioService.actualizar(usuarioId, body);
 
-  //   if (!alojamientoActualizado) {
-  //     res.status(404).json({
-  //       error: "No existe el alojamiento que se intenta eliminar con ese ID.",
-  //     });
-  //     return;
-  //   }
+    if (!usuarioActualizado)
+      throw new RecursoNoExistente("Usuario", usuarioId);
 
-  //   res.json(alojamientoActualizado);
-  // }
+    res.json(usuarioActualizado);
+  }
 }

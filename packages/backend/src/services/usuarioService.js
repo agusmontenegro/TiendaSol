@@ -28,43 +28,37 @@ export class UsuarioService {
     };
   }
 
-  // async obtenerPorUsuario(usuarioId, page, limit, leidas) {
-  //   if (!usuarioId) {
-  //     throw new Error("Debe ingresar el ID de usuario")
-  //   }
+  async actualizar(id, data) {
+    const usuario = await this.usuarioRepository.buscarPorId(id);
 
-  //   if (isNaN(Number(usuarioId))) {
-  //     throw new Error("El ID del usuario debe ser un numérico")
-  //   }
+    if (!usuario)
+      throw new RecursoNoExistente("Usuario", id);
 
-  //   const filtros = {};
+    if (data.nombre !== undefined)
+      usuario.nombre = data.nombre;
 
-  //   if (typeof leidas !== "undefined") {
-  //     filtros.leidas = leidas === "true";
-  //     filtros.usuarioId = usuarioId;
-  //   }
+    if (data.email !== undefined)
+      usuario.email = data.email;
 
-  //   const numeroPagina = Math.max(Number(page), 1)
-  //   const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100)
+    if (data.telefono !== undefined)
+      usuario.telefono = data.telefono;
 
-  //   const notificaciones = await this.notificacionRepository.buscarPorPagina(page, limit, filtros);
+    if (data.tipo !== undefined)
+      usuario.tipo = data.tipo;
 
-  //   const total = await this.notificacionRepository.contarTodos();
-  //   const totalPaginas = Math.ceil(total / elementosXPagina)
+    const usuarioActualizado = await this.usuarioRepository.actualizar(usuario);
 
-  //   return {
-  //     pagina: numeroPagina,
-  //     perPage: elementosXPagina,
-  //     total: total,
-  //     totalPaginas: totalPaginas,
-  //     data: notificaciones
-  //   }
-  // }
+    if (!usuarioActualizado)
+      throw new RecursoNoExistente("Usuario", id);
+
+    return usuarioActualizado;
+  }
 
   async buscarPorId(id) {
     const usuario = await this.usuarioRepository.buscarPorId(id);
 
-    if (!usuario) throw new RecursoNoExistente("Usuario", id);
+    if (!usuario)
+      throw new RecursoNoExistente("Usuario", id);
 
     return usuario;
   }

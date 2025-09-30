@@ -1,4 +1,4 @@
-import { PedidoModel } from "../schemas/PedidoSchema.js";
+import { PedidoModel } from "../schemas/pedidoSchema.js";
 
 export class PedidoRepository {
     async buscarPorId(id) {

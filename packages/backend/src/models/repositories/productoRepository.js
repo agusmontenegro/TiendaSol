@@ -1,4 +1,4 @@
-import { ProductoModel } from "../schemas/ProductoSchema.js";
+import { ProductoModel } from "../schemas/productoSchema.js";
 
 export class ProductoRepository {
   async buscarPorId(id) {

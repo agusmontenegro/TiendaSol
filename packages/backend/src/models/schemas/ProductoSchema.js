@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import { Moneda } from "../entities/Moneda.js";
+import { Moneda } from "../entities/moneda.js";
 import { Producto } from "../entities/producto/producto.js";
-import { usuarioSchema } from "./UsuarioSchema.js";
+import { usuarioSchema } from "./usuarioSchema.js";
 
 const productoSchema = new mongoose.Schema({
   vendedor: {

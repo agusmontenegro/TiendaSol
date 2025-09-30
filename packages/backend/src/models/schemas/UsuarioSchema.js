@@ -26,7 +26,11 @@ export const usuarioSchema = new mongoose.Schema({
     tipo: {
         type: String,
         required: true,
-        enum: Object.values(TipoUsuario), // valida que el valor esté en el enumerado
+        set: v => v.toLowerCase(),
+        validate: {
+            validator: v => Object.values(TipoUsuario).includes(v),
+            message: props => FormatoInvalido(props.value)
+        }
     },
     fechaAlta: {
         type: Date,
@@ -35,11 +39,12 @@ export const usuarioSchema = new mongoose.Schema({
 });
 
 usuarioSchema.statics.findByRol = function (rol) {
-    if (!esTipoUsuarioValido(rol)) throw new Error(`In findByRol: Rol '${rol}' invalido`);
+    if (!esTipoUsuarioValido(rol))
+        throw new Error(`In findByRol: Rol '${rol}' invalido`);
+
     return this.find({ tipo: rol })
 }
 
 usuarioSchema.loadClass(Usuario)
-
 
 export const UsuarioModel = mongoose.model('Usuario', usuarioSchema);

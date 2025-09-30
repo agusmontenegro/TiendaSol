@@ -3,9 +3,8 @@ import { Moneda } from "../entities/Moneda.js";
 import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
 import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../entities/pedido/itemPedido.js";
-import { Usuario } from "../entities/usuario/usuario.js";
 import { Pedido } from "../entities/pedido/pedido.js";
-import { usuarioSchema } from "./UsuarioSchema.js";
+import { usuarioSchema } from "./usuarioSchema.js";
 
 const pedidoSchema = new mongoose.Schema({
   comprador: {
