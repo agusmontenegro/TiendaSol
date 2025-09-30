@@ -1,72 +1,65 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import { UsuarioModel } from "../schemas/usuarioSchema.js";
 
 export class UsuarioRepository {
-    static usuarioPath = path.join("src/data", "usuarios.json");
-
-    constructor(usuarioMapper) {
-        this.usuarioMapper = usuarioMapper;
-    }
-
     async buscarPorId(id) {
-        const usuarios = await this.buscarTodos({});
-        return usuarios.find((u) => u.id === Number(id));
+        const usuario = await UsuarioModel.findById(id);
+        return usuario;
     }
 
     async buscarTodos(filtros) {
-        const { nombre, tipo } = filtros;
-        const data = await fs.readFile(UsuarioRepository.usuarioPath);
-        const dataObjects = await JSON.parse(data);
+        const { nombre, tipo, email } = filtros;
+        const query = {}
 
-        let usuariosADevolver = this.usuarioMapper.mapToUsuarios(dataObjects);
+        if (nombre)
+            query.nombre = { $regex: nombre.trim(), $options: 'i' };
+        if (tipo)
+            query.tipo = { $regex: tipo.trim(), $options: 'i' };
+        if (email)
+            query.email = { $regex: email.trim(), $options: 'i' };
 
-        if (nombre) {
-            usuariosADevolver = this.nombreParecidoA(nombre, usuariosADevolver);
-        }
-        if (tipo) {
-            usuariosADevolver = this.tipoIgualA(tipo, usuariosADevolver);
-        }
-
-        return usuariosADevolver;
+        const usuarios = await UsuarioModel.find(query)
+        return usuarios;
     }
 
     async buscarPorPagina(page, limit, filtros) {
-        const offset = (page - 1) * limit
-        const usuarios = await this.buscarTodos(filtros)
-        return usuarios.slice(offset, offset + limit)
+        const { nombre, tipo, email } = filtros;
+        const query = {}
+
+        if (nombre)
+            query.nombre = { $regex: nombre.trim(), $options: 'i' };
+        if (tipo)
+            query.tipo = { $regex: tipo.trim(), $options: 'i' };
+        if (email)
+            query.email = { $regex: email.trim(), $options: 'i' };
+
+        const skip = (page - 1) * limit
+        const usuarios = await UsuarioModel.find(query).limit(limit).skip(skip)
+        return usuarios
     }
 
     async contarTodos() {
-        const usuarios = await this.buscarTodos({});
-        return usuarios.length;
+        const cantidadUsuarios = await UsuarioModel.estimatedDocumentCount()
+        return cantidadUsuarios;
     }
 
     async crear(usuario) {
-        const usuarios = await this.buscarTodos({});
-        usuario.id = usuarios.length + 1;
-        usuarios.push(usuario);
-        await fs.writeFile(UsuarioRepository.usuarioPath, JSON.stringify(usuarios));
-        return usuario;
+        const nuevoDocumento = await UsuarioModel.create(usuario);
+        return nuevoDocumento;
     }
 
     async eliminar(id) {
-        const usuarios = await this.buscarTodos({});
-        const indice = usuarios.findIndex((u) => u.id === Number(id));
-
-        if (indice === -1)
-            return null;
-
-        const usuario = usuarios[indice];
-        usuarios.splice(indice, 1);
-        await fs.writeFile(UsuarioRepository.usuarioPath, JSON.stringify(usuarios));
-        return usuario;
+        const usuarioEliminado = await UsuarioModel.findByIdAndDelete(id)
+        return usuarioEliminado;
     }
 
-    nombreParecidoA(nombre, usuarios) {
-        return usuarios.filter((u) => u.nombre.toLowerCase().includes(nombre.toLowerCase()));
-    }
-
-    tipoIgualA(tipo, usuarios) {
-        return usuarios.filter((u) => u.tipo.toLowerCase() === tipo.toLowerCase());
+    async actualizar(usuario) {
+        return await UsuarioModel.findOneAndUpdate(
+            { _id: usuario.id },
+            usuario,
+            {
+                new: true,
+                runValidators: true,
+                upsert: false
+            });
     }
 }
