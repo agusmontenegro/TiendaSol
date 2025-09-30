@@ -1,4 +1,4 @@
-import { UsuarioModel } from "../schemas/usuarioSchema.js";
+import { UsuarioModel } from "../schemas/UsuarioSchema.js";
 
 export class UsuarioRepository {
     async buscarPorId(id) {

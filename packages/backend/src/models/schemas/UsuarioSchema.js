@@ -40,9 +40,11 @@ export const usuarioSchema = new mongoose.Schema({
 
 usuarioSchema.statics.findByRol = function (rol) {
     if (!esTipoUsuarioValido(rol))
-        throw new Error(`In findByRol: Rol '${rol}' invalido`);
-
+        throw new FormatoInvalido(`En findByRol: Rol '${rol}' invalido`);
     return this.find({ tipo: rol })
+}
+usuarioSchema.statics.findByEmail = function (email) {
+    return this.find({ email: email })
 }
 
 usuarioSchema.loadClass(Usuario)

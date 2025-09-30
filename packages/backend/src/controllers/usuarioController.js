@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { FormatoInvalido } from "../errors/formatoInvalido.js";
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
+import { CampoRequerido } from "../errors/campoRequerido.js";
 
 export class UsuarioController {
 
@@ -42,8 +43,10 @@ export class UsuarioController {
   async buscarPorId(req, res) {
     const { usuarioId } = req.params;
 
+    if (!usuarioId)
+      throw new CampoRequerido("usuarioId")
     if (!isValidObjectId(usuarioId))
-      throw new FormatoInvalido(usuarioId)
+      throw new FormatoInvalido("usuarioId")
 
     const usuario = await this.usuarioService.buscarPorId(usuarioId);
 
@@ -56,8 +59,10 @@ export class UsuarioController {
   async eliminar(req, res) {
     const { usuarioId } = req.params;
 
+    if (!usuarioId)
+      throw new CampoRequerido("usuarioId")
     if (!isValidObjectId(usuarioId))
-      throw new FormatoInvalido(usuarioId)
+      throw new FormatoInvalido("usuarioId")
 
     const usuario = await this.usuarioService.buscarPorId(usuarioId);
 
@@ -72,8 +77,11 @@ export class UsuarioController {
     const { usuarioId } = req.params;
     const body = req.body;
 
+    if (!usuarioId)
+      throw new CampoRequerido("usuarioId")
+
     if (!isValidObjectId(usuarioId))
-      throw new FormatoInvalido(usuarioId)
+      throw new FormatoInvalido("usuarioId")
 
     const usuario = await this.usuarioService.buscarPorId(usuarioId);
 

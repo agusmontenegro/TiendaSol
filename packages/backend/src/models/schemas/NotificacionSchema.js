@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { usuarioSchema } from "./usuarioSchema.js";
+import { usuarioSchema } from "./UsuarioSchema.js";
 import { Notificacion } from "../entities/notificacion/notificacion.js";
 
 const notificacionSchema = new mongoose.Schema({

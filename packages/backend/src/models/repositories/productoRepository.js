@@ -1,9 +1,9 @@
-import { ProductoModel } from "../schemas/productoSchema.js";
+import { ProductoModel } from "../schemas/ProductoSchema.js";
 
 export class ProductoRepository {
   async buscarPorId(id) {
     const documento = await ProductoModel.findById(id).lean();
-    return this.productoMapper.mapToProducto(documento);
+    return documento;
   }
 
   async buscarTodos(filtros) {
@@ -14,7 +14,7 @@ export class ProductoRepository {
 
     const productos = await ProductoModel.find(query);
 
-    return this.productoMapper.mapToProductos(productos);
+    return productos;
   }
 
   async buscarPorPagina(page, limit, filtros) {
@@ -25,7 +25,7 @@ export class ProductoRepository {
 
     const skip = (page - 1) * limit;
     const productos = await ProductoModel.find(query).limit(limit).skip(skip);
-    return this.productoMapper.mapToProductos(productos);
+    return productos;
   }
 
   async contarTodos() {
@@ -35,11 +35,11 @@ export class ProductoRepository {
 
   async crear(producto) {
     const nuevoDocumento = await ProductoModel.create(producto);
-    return this.productoMapper.mapToProducto(nuevoDocumento);
+    return nuevoDocumento;
   }
 
   async eliminar(id) {
     const productoEliminado = await ProductoModel.findByIdAndDelete(id);
-    return this.productoMapper.mapToProducto(productoEliminado);
+    return productoEliminado;
   }
 }

@@ -1,14 +1,14 @@
-import { NotificacionModel } from "../schemas/notificacionSchema.js";
+import { NotificacionModel } from "../schemas/NotificacionSchema.js";
 
 export class NotificacionRepository {
   async buscarPorId(id) {
     const notificacion = await NotificacionModel.findById(id);
-    return this.notificacionMapper.mapToNotificacion(notificacion);
+    return notificacion;
   }
 
   async crear(notificacionData) {
     const notificacion = await NotificacionModel.create(notificacionData);
-    return this.notificacionMapper.mapToNotificacion(notificacion);
+    return notificacion;
   }
 
   async modificar(id, notificacionModificada) {
@@ -16,12 +16,12 @@ export class NotificacionRepository {
       id,
       notificacionModificada,
     );
-    return this.notificacionMapper.mapToNotificacion(notificacionActualizada);
+    return notificacionActualizada;
   }
 
   async eliminar(id) {
     const notificacionEliminada = await NotificacionModel.findByIdAndDelete(id);
-    return this.notificacionMapper.mapToNotificacion(notificacionEliminada);
+    return notificacionEliminada;
   }
 
   async buscarTodos(filtros) {
@@ -31,7 +31,7 @@ export class NotificacionRepository {
     if (leidas) query.leida = leidas;
 
     const notificaciones = await NotificacionModel.find(query);
-    return this.notificacionMapper.mapToNotificaciones(notificaciones);
+    return notificaciones;
   }
 
   async buscarPorPagina(page, limit, filtros) {
@@ -43,6 +43,6 @@ export class NotificacionRepository {
     const notificaciones = await NotificacionModel.find(query)
       .limit(limit)
       .skip(skip);
-    return this.notificacionMapper.mapToNotificaciones(notificaciones);
+    return notificaciones;
   }
 }

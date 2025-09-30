@@ -10,11 +10,10 @@ export class NotificacionService {
 
   async obtenerPorUsuario(usuarioId, page, limit, leidas) {
     if (!usuarioId) {
-      throw new Error("Debe ingresar el ID de usuario")
+      throw new CampoRequerido("Debe ingresar el ID de usuario")
     }
-
-    if (isNaN(Number(usuarioId))) {
-      throw new Error("El ID del usuario debe ser un numérico")
+    if (!isValidObjectId(usuarioId)) {
+      throw new FormatoInvalido("El ID del usuario debe ser un numérico")
     }
 
     const filtros = {};
@@ -42,11 +41,7 @@ export class NotificacionService {
   }
 
   async marcarComoLeida(notificacionId) {
-    if (!notificacionId) {
-      throw new CampoRequerido(notificacionId)
-    }
-
-    if (isNaN(Number(notificacionId))) {
+    if (!isValidObjectId(notificacionId)) {
       throw new FormatoInvalido(notificacionId)
     }
 

@@ -4,7 +4,7 @@ import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
 import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../entities/pedido/itemPedido.js";
 import { Pedido } from "../entities/pedido/pedido.js";
-import { usuarioSchema } from "./usuarioSchema.js";
+import { usuarioSchema } from "./UsuarioSchema.js";
 
 const pedidoSchema = new mongoose.Schema({
   comprador: {

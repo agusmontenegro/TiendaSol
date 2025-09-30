@@ -1,9 +1,9 @@
-import { PedidoModel } from "../schemas/pedidoSchema.js";
+import { PedidoModel } from "../schemas/PedidoSchema.js";
 
 export class PedidoRepository {
     async buscarPorId(id) {
         const documento = await PedidoModel.findById(id).lean();
-        return this.pedidoMapper.mapToPedido(documento);
+        return documento;
     }
 
     async buscarTodos(filtros) {
@@ -14,7 +14,7 @@ export class PedidoRepository {
 
         const productos = await PedidoModel.find(query)
 
-        return this.pedidoMapper.mapToPedidos(productos);;
+        return productos;
     }
 
     async buscarPorPagina(page, limit, filtros) {
@@ -25,7 +25,7 @@ export class PedidoRepository {
 
         const skip = (page - 1) * limit
         const productos = await PedidoModel.find(query).limit(limit).skip(skip)
-        return this.pedidoMapper.mapToPedidos(productos)
+        return productos
     }
 
     async contarTodos() {
@@ -35,12 +35,12 @@ export class PedidoRepository {
 
     async crear(pedido) {
         const nuevoDocumento = await PedidoModel.create(pedido);
-        return this.pedidoMapper.mapToPedido(nuevoDocumento);
+        return nuevoDocumento
     }
 
     async eliminar(id) {
         const productoEliminado = await PedidoModel.findByIdAndDelete(id)
-        return this.pedidoMapper.mapToPedido(productoEliminado);;
+        return productoEliminado;
     }
 
 }
