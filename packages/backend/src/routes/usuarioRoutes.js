@@ -47,13 +47,13 @@ export default function usuarioRoutes(getController) {
         }
     });
 
-    // router.get(pathUsuario + "/:usuarioId/notificaciones", async (req, res, next) => {
-    //     try {
-    //         await getController(UsuarioController).obtenerNotificaciones(req, res);
-    //     } catch (err) {
-    //         next(err)
-    //     }
-    // });
+    router.get(pathUsuario + "/:usuarioId/notificaciones", async (req, res, next) => {
+        try {
+            await getController(UsuarioController).obtenerNotificaciones(req, res);
+        } catch (err) {
+            next(err)
+        }
+    });
 
     router.use(usuarioErrorHandler);
 

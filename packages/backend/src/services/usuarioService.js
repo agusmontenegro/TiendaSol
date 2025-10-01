@@ -2,6 +2,7 @@ import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { Usuario } from "../models/entities/usuario/usuario.js";
 
 export class UsuarioService {
+
   constructor(usuarioRepository) {
     this.usuarioRepository = usuarioRepository;
   }

@@ -1,4 +1,4 @@
-import { NotificacionModel } from "../schemas/NotificacionSchema.js";
+import { NotificacionModel } from "../schemas/notificacionSchema.js";
 
 export class NotificacionRepository {
   async buscarPorId(id) {
@@ -11,12 +11,15 @@ export class NotificacionRepository {
     return notificacion;
   }
 
-  async modificar(id, notificacionModificada) {
-    const notificacionActualizada = await NotificacionModel.findByIdAndUpdate(
-      id,
-      notificacionModificada,
-    );
-    return notificacionActualizada;
+  async actualizar(notificacion) {
+    return await NotificacionModel.findOneAndUpdate(
+      { _id: notificacion.id },
+      notificacion,
+      {
+        new: true,
+        runValidators: true,
+        upsert: false
+      });
   }
 
   async eliminar(id) {
@@ -26,9 +29,10 @@ export class NotificacionRepository {
 
   async buscarTodos(filtros) {
     const { leidas } = filtros;
-
     let query = {};
-    if (leidas) query.leida = leidas;
+
+    if (leidas)
+      query.leida = leidas;
 
     const notificaciones = await NotificacionModel.find(query);
     return notificaciones;
@@ -37,12 +41,19 @@ export class NotificacionRepository {
   async buscarPorPagina(page, limit, filtros) {
     const { leidas } = filtros;
     let query = {};
-    if (leidas) query.leida = leidas;
+
+    if (leidas)
+      query.leida = leidas;
 
     const skip = (page - 1) * limit;
     const notificaciones = await NotificacionModel.find(query)
       .limit(limit)
       .skip(skip);
     return notificaciones;
+  }
+
+  async contarTodos() {
+    const cantidadNotificaciones = await NotificacionModel.estimatedDocumentCount()
+    return cantidadNotificaciones;
   }
 }

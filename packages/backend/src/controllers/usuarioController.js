@@ -1,30 +1,28 @@
 import { isValidObjectId } from "mongoose";
 import { FormatoInvalido } from "../errors/formatoInvalido.js";
-import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
+import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 
 export class UsuarioController {
 
-  constructor(usuarioService) {
+  constructor(usuarioService,
+    notificacionService) {
     this.usuarioService = usuarioService
+    this.notificacionService = notificacionService
   }
 
-  // async obtenerNotificaciones(req, res) {
-  //   const { usuarioId } = req.params;
-  //   const { page = 1, limit = 10, leidas = false } = req.query;
+  async obtenerNotificaciones(req, res) {
+    const { usuarioId } = req.params;
+    const { page = 1, limit = 10, leidas = false } = req.query;
 
-  //   if (isNaN(Number(usuarioId))) {
-  //     res.status(400).json({ error: "El ID del usuario debe ser un numérico" });
-  //   }
+    if (!usuarioId)
+      throw new CampoRequerido("usuarioId")
+    if (!isValidObjectId(usuarioId))
+      throw new FormatoInvalido("usuarioId")
 
-  //   const notificacionesPaginadas = await this.notificacionService.obtenerPorUsuario(usuarioId, page, limit, leidas);
-
-  //   if (notificacionesPaginadas === null) {
-  //     return res.status(204).send()
-  //   }
-
-  //   res.status(200).json(result);
-  // }
+    const notificacionesPaginadas = await this.notificacionService.obtenerPorUsuario(usuarioId, page, limit, leidas);
+    res.status(200).json(notificacionesPaginadas);
+  }
 
   async buscarTodos(req, res) {
     const { page = 1, limit = 10 } = req.query;

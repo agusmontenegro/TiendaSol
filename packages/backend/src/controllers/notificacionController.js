@@ -1,5 +1,5 @@
-import { CampoRequerido } from "../errors/campoRequerido.js";
 import { FormatoInvalido } from "../errors/formatoInvalido.js";
+import { isValidObjectId } from "mongoose";
 
 export class NotificacionController {
   constructor(notificacionService) {
@@ -9,14 +9,10 @@ export class NotificacionController {
   async marcarComoLeida(req, res) {
     const { notificacionId } = req.params;
 
-    if (!notificacionId) 
-      throw new CampoRequerido(notificacionId)
-  
     if (!isValidObjectId(notificacionId))
-      throw new FormatoInvalido(notificacionId);
+      throw new FormatoInvalido(notificacionId)
 
-    const result =
-      await this.notificacionService.marcarComoLeida(notificacionId);
-    res.status(200).json(result);
+    const notificacion = await this.notificacionService.marcarComoLeida(notificacionId);
+    res.status(200).json(notificacion);
   }
 }

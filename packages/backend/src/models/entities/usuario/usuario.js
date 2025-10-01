@@ -6,11 +6,11 @@ import { TipoUsuario } from "./tipoUsuario.js";
 export class Usuario {
     constructor(usuarioData) {
         if (!usuarioData.nombre) {
-            throw new CampoRequerido("nombre")
+            throw new CampoRequerido("Nombre")
         }
 
         if (!usuarioData.tipo) {
-            throw new CampoRequerido("tipo");
+            throw new CampoRequerido("Tipo");
         }
 
         if (!esTipoUsuarioValido(usuarioData.tipo.toLowerCase())) {
@@ -26,5 +26,52 @@ export class Usuario {
 
     esComprador() {
         return this.tipo === TipoUsuario.COMPRADOR;
+    }
+
+    getNombre() {
+        return this.nombre;
+    }
+
+    getEmail() {
+        return this.email;
+    }
+
+    getTelefono() {
+        return this.telefono;
+    }
+
+    getTipo() {
+        return this.tipo;
+    }
+
+    getFechaAlta() {
+        return this.fechaAlta;
+    }
+
+    setNombre(valor) {
+        if (!valor)
+            throw new CampoRequerido("Nombre");
+        this.nombre = valor;
+    }
+
+    setEmail(valor) {
+        this.email = valor || null;
+    }
+
+    setTelefono(valor) {
+        this.telefono = valor || null;
+    }
+
+    setTipo(valor) {
+        if (!valor)
+            throw new CampoRequerido("Tipo");
+        if (!esTipoUsuarioValido(valor.toLowerCase())) {
+            throw new FormatoInvalido(valor);
+        }
+        this.tipo = valor;
+    }
+
+    setFechaAlta(valor) {
+        this.fechaAlta = valor || new Date();
     }
 }

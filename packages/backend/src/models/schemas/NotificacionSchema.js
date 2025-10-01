@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import { usuarioSchema } from "./UsuarioSchema.js";
+import { usuarioSchema } from "./usuarioSchema.js";
 import { Notificacion } from "../entities/notificacion/notificacion.js";
 
-const notificacionSchema = new mongoose.Schema({
+export const notificacionSchema = new mongoose.Schema({
   usuarioDestino: usuarioSchema,
   mensaje: {
     type: String,
@@ -28,7 +28,4 @@ notificacionSchema.statics.findLeidas = function () {
 
 notificacionSchema.loadClass(Notificacion)
 
-export const NotificacionModel = mongoose.model(
-  "Notificacion",
-  notificacionSchema,
-);
+export const NotificacionModel = mongoose.model("Notificacion", notificacionSchema);

@@ -2,9 +2,10 @@ import mongoose from "mongoose";
 import { Moneda } from "../entities/Moneda.js";
 import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
 import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
-import { ItemPedido } from "../entities/pedido/itemPedido.js";
+import { itemPedidoSchema } from "./itemPedidoSchema.js";
 import { Pedido } from "../entities/pedido/pedido.js";
-import { usuarioSchema } from "./UsuarioSchema.js";
+import { usuarioSchema } from "./usuarioSchema.js";
+import { direccionEntregaSchema } from "./direccionEntregaSchema.js";
 
 const pedidoSchema = new mongoose.Schema({
   comprador: {
@@ -13,7 +14,7 @@ const pedidoSchema = new mongoose.Schema({
   },
   items: [
     {
-      type: ItemPedido,
+      type: itemPedidoSchema,
       default: [],
     },
   ],
@@ -27,7 +28,7 @@ const pedidoSchema = new mongoose.Schema({
     enum: Object.values(Moneda),
   },
   direccionEntrega: {
-    type: DireccionEntrega,
+    type: direccionEntregaSchema,
     required: true,
   },
   estado: {

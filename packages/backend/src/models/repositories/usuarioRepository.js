@@ -1,6 +1,7 @@
-import { UsuarioModel } from "../schemas/UsuarioSchema.js";
+import { UsuarioModel } from "../schemas/usuarioSchema.js";
 
 export class UsuarioRepository {
+
     async buscarPorId(id) {
         const usuario = await UsuarioModel.findById(id);
         return usuario;
