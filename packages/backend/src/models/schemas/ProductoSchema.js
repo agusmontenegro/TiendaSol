@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 import { Moneda } from "../entities/Moneda.js";
 import { Producto } from "../entities/producto/producto.js";
-import { usuarioSchema } from "./UsuarioSchema.js";
+import { usuarioSchema } from "./usuarioSchema.js";
 
-const productoSchema = new mongoose.Schema({
+export const productoSchema = new mongoose.Schema({
   vendedor: {
     type: usuarioSchema,
     required: true,
@@ -14,7 +14,7 @@ const productoSchema = new mongoose.Schema({
   },
   descripcion: {
     type: String,
-    required: true,
+    required: false,
   },
   categorias: [
     {
@@ -55,10 +55,10 @@ productoSchema.statics.findConStock = function () {
   return this.find().gt("stock", 0)
 }
 productoSchema.statics.findByCategory = function (categoryId) {
-  return this.find({ "categorias._id": categoryId})
+  return this.find({ "categorias._id": categoryId })
 }
 productoSchema.statics.findByVendedor = function (usuarioId) {
-  return this.find({ "vendedor._id": usuarioId})
+  return this.find({ "vendedor._id": usuarioId })
 }
 
 productoSchema.pre(/^find/, function (next) {

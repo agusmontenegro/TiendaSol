@@ -1,9 +1,10 @@
-import { ProductoModel } from "../schemas/ProductoSchema.js";
+import { ProductoModel } from "../schemas/productoSchema.js";
 
 export class ProductoRepository {
+
   async buscarPorId(id) {
-    const documento = await ProductoModel.findById(id).lean();
-    return documento;
+    const producto = await ProductoModel.findById(id);
+    return producto;
   }
 
   async buscarTodos(filtros) {
@@ -41,5 +42,11 @@ export class ProductoRepository {
   async eliminar(id) {
     const productoEliminado = await ProductoModel.findByIdAndDelete(id);
     return productoEliminado;
+  }
+
+  async actualizarStock(producto) {
+    await ProductoModel.findByIdAndUpdate(producto.id, {
+      stock: producto.stock
+    });
   }
 }

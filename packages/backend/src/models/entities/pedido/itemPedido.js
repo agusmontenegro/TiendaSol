@@ -1,15 +1,17 @@
+import { CampoRequerido } from "../../../errors/campoRequerido.js"
+
 export class ItemPedido {
     constructor(itemData) {
         if (!itemData.producto) {
-            throw new Error("El campo Producto es obligatorio")
+            throw new CampoRequerido("Producto")
         }
 
         if (!itemData.cantidad) {
-            throw new Error("El campo Cantidad es obligatorio")
+            throw new CampoRequerido("Cantidad")
         }
 
         if (!itemData.precioUnitario) {
-            throw new Error("El campo Precio unitario es obligatorio")
+            throw new CampoRequerido("Precio")
         }
 
         this.producto = itemData.producto
@@ -27,5 +29,27 @@ export class ItemPedido {
 
     getProducto() {
         return this.producto
+    }
+
+    getPrecioUnitario() {
+        return this.precioUnitario
+    }
+
+    setProducto(valor) {
+        if (!valor)
+            throw new CampoRequerido("Producto");
+        this.producto = valor;
+    }
+
+    setCantidad(valor) {
+        if (!valor)
+            throw new CampoRequerido("Cantidad");
+        this.cantidad = valor;
+    }
+
+    setPrecioUnitario(valor) {
+        if (!valor)
+            throw new CampoRequerido("Precio");
+        this.precioUnitario = valor;
     }
 }

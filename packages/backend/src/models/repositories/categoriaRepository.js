@@ -1,0 +1,14 @@
+import { CategoriaModel } from "../schemas/categoriaSchema.js";
+
+export class CategoriaRepository {
+
+    async buscarPorId(id) {
+        const categoria = await CategoriaModel.findById(id);
+        return categoria;
+    }
+
+    async crear(categoria) {
+        const nuevaCategoria = await CategoriaModel.create(categoria);
+        return nuevaCategoria;
+    }
+}

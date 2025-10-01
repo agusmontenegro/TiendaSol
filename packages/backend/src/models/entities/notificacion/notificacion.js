@@ -4,11 +4,11 @@ export class Notificacion {
 
     constructor(notificacionData) {
         if (!notificacionData.usuarioDestino) {
-            throw new CampoRequerido(notificacionData.usuarioDestino)
+            throw new CampoRequerido("Usuario destino")
         }
 
         if (!notificacionData.mensaje) {
-            throw new CampoRequerido(notificacionData.mensaje)
+            throw new CampoRequerido("mensaje")
         }
 
         this.usuarioDestino = notificacionData.usuarioDestino
@@ -20,5 +20,45 @@ export class Notificacion {
     marcarComoLeida() {
         this.leida = true;
         this.fechaLeida = new Date()
+    }
+
+    getUsuarioDestino() {
+        return this.usuarioDestino
+    }
+
+    getMensaje() {
+        return this.mensaje
+    }
+
+    getFechaAlta() {
+        return this.fechaAlta
+    }
+
+    getLeida() {
+        return this.leida
+    }
+
+    setUsuarioDestino(valor) {
+        if (!valor)
+            throw new CampoRequerido("usuarioDestino");
+        this.usuarioDestino = valor;
+    }
+
+    setMensaje(valor) {
+        if (!valor)
+            throw new CampoRequerido("mensaje");
+        this.mensaje = valor;
+    }
+
+    setFechaAlta(valor) {
+        this.fechaAlta = valor || new Date();
+    }
+
+    setLeida(valor) {
+        this.leida = Boolean(valor);
+    }
+
+    setFechaLeida(valor) {
+        this.fechaLeida = valor;
     }
 }

@@ -1,6 +1,8 @@
-import { CampoRequerido } from "../errors/campoRequerido.js";
+import { isValidObjectId } from "mongoose";
 import { FormatoInvalido } from "../errors/formatoInvalido.js";
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
+import { CampoRequerido } from "../errors/campoRequerido.js";
+import { Notificacion } from "../models/entities/notificacion/notificacion.js";
 
 export class NotificacionService {
 
@@ -10,7 +12,7 @@ export class NotificacionService {
 
   async obtenerPorUsuario(usuarioId, page, limit, leidas) {
     if (!usuarioId) {
-      throw new CampoRequerido("Debe ingresar el ID de usuario")
+      throw new CampoRequerido("usuarioId")
     }
     if (!isValidObjectId(usuarioId)) {
       throw new FormatoInvalido("El ID del usuario debe ser un numérico")
@@ -41,9 +43,9 @@ export class NotificacionService {
   }
 
   async marcarComoLeida(notificacionId) {
-    if (!isValidObjectId(notificacionId)) {
+
+    if (!isValidObjectId(usuarioId))
       throw new FormatoInvalido(notificacionId)
-    }
 
     const notificacion = await this.notificacionRepository.buscarPorId(notificacionId);
 
@@ -52,9 +54,30 @@ export class NotificacionService {
     }
 
     notificacion.marcarComoLeida();
-    const notificacionLeida = await this.notificacionRepository.modificar(notificacion);
+    const notificacionLeida = await this.notificacionRepository.actualizar(notificacion);
 
     return notificacionLeida;
   }
 
+  async notificarVendedorPedidoCreado(pedido) {
+
+    const vendedor = pedido.items[0].getProducto().getVendedor();
+
+    const nuevaNotificacion = {
+      usuarioDestino: vendedor,
+      mensaje: "Se ha creado un nuevo pedido"
+    };
+
+    this.crear(nuevaNotificacion);
+  }
+
+  async crear(nuevaNotificacionJSON) {
+    const nuevaNotificacion = new Notificacion({
+      usuarioDestino: nuevaNotificacionJSON.usuarioDestino,
+      mensaje: nuevaNotificacionJSON.mensaje
+    });
+
+    const notificacionGuardada = await this.notificacionRepository.crear(nuevaNotificacion);
+    return notificacionGuardada;
+  }
 }

@@ -1,31 +1,39 @@
-import { PedidoModel } from "../schemas/PedidoSchema.js";
+import { PedidoModel } from "../schemas/pedidoSchema.js";
 
 export class PedidoRepository {
     async buscarPorId(id) {
-        const documento = await PedidoModel.findById(id).lean();
+        const documento = await PedidoModel.findById(id);
         return documento;
     }
 
     async buscarTodos(filtros) {
         const { nombre, tipo } = filtros;
         const query = {}
-        if (nombre) query.nombre = nombre
-        if (tipo) query.tipo = tipo
 
-        const productos = await PedidoModel.find(query)
+        if (nombre)
+            query.nombre = nombre
 
-        return productos;
+        if (tipo)
+            query.tipo = tipo
+
+        const pedidos = await PedidoModel.find(query)
+
+        return pedidos;
     }
 
     async buscarPorPagina(page, limit, filtros) {
         const { nombre, tipo } = filtros;
         const query = {}
-        if (nombre) query.nombre = nombre
-        if (tipo) query.tipo = tipo
+
+        if (nombre)
+            query.nombre = nombre
+
+        if (tipo)
+            query.tipo = tipo
 
         const skip = (page - 1) * limit
-        const productos = await PedidoModel.find(query).limit(limit).skip(skip)
-        return productos
+        const pedidos = await PedidoModel.find(query).limit(limit).skip(skip)
+        return pedidos
     }
 
     async contarTodos() {
