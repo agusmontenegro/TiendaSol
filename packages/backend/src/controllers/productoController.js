@@ -37,4 +37,26 @@ export class ProductoController {
 
         res.status(200).json(producto);
     }
+
+    async listarPorVendedor(req, res, next) {
+    try {
+      const { vendedorId } = req.params;
+      const { q, minPrice, maxPrice, page, limit, sort, order } = req.query;
+
+      const resultado = await this.productoService.listarPorVendedor({
+        vendedorId,
+        q,
+        minPrice,
+        maxPrice,
+        page,
+        limit,
+        sort,
+        order,
+      });
+
+      res.status(200).json(resultado);
+    } catch (err) {
+      next(err);
+    }
+  }
 }

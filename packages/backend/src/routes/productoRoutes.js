@@ -22,7 +22,14 @@ export default function productoRoutes(getController) {
             next(err)
         }
     });
-
+    
+    router.get(pathProducto + "/:vendedorId", async (req, res, next) => {
+        try {
+            await getController(ProductoController).listarPorVendedor(req, res);
+        } catch (err) {
+         next(err);
+        }
+    });
     router.use(productoErrorHandler);
 
     return router;
