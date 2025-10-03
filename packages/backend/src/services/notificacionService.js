@@ -6,8 +6,9 @@ import { Notificacion } from "../models/entities/notificacion/notificacion.js";
 
 export class NotificacionService {
 
-  constructor(notificacionRepository) {
-    this.notificacionRepository = notificacionRepository
+  constructor(factoryNotificacion, notificacionRepository) {
+    this.factoryNotificacion = factoryNotificacion;
+    this.notificacionRepository = notificacionRepository;
   }
 
   async obtenerPorUsuario(usuarioId, page, limit, leidas) {
@@ -44,7 +45,7 @@ export class NotificacionService {
 
   async marcarComoLeida(notificacionId) {
 
-    if (!isValidObjectId(usuarioId))
+    if (!isValidObjectId(notificacionId))
       throw new FormatoInvalido(notificacionId)
 
     const notificacion = await this.notificacionRepository.buscarPorId(notificacionId);
@@ -60,15 +61,8 @@ export class NotificacionService {
   }
 
   async notificarVendedorPedidoCreado(pedido) {
-
-    const vendedor = pedido.items[0].getProducto().getVendedor();
-
-    const nuevaNotificacion = {
-      usuarioDestino: vendedor,
-      mensaje: "Se ha creado un nuevo pedido"
-    };
-
-    this.crear(nuevaNotificacion);
+    const notificacion = this.factoryNotificacion.crearPedidoCreadoParaVendedor(pedido);
+    await this.crear(notificacion)
   }
 
   async crear(nuevaNotificacionJSON) {

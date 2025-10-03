@@ -42,13 +42,13 @@ export class PedidoRepository {
     }
 
     async crear(pedido) {
-        const nuevoDocumento = await PedidoModel.create(pedido);
-        return nuevoDocumento
+        const nuevoPedido = await PedidoModel.create(pedido);
+        return nuevoPedido
     }
 
     async eliminar(id) {
-        const productoEliminado = await PedidoModel.findByIdAndDelete(id)
-        return productoEliminado;
+        const pedidoEliminado = await PedidoModel.findByIdAndDelete(id)
+        return pedidoEliminado;
     }
 
 }

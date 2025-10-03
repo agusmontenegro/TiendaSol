@@ -85,6 +85,15 @@ export class Pedido {
         return this.items.every(item => item.getProducto().getMoneda() === moneda);
     }
 
+    getDetalleProductos() {
+        return this.items.map(item => item.getDetalle()).join("\n");
+    }
+
+    getDireccion() {
+        const dir = this.direccionEntrega;
+        return `${dir.getCalle()} ${dir.getAltura()}, ${dir.getCiudad()}, ${dir.getProvincia()}, ${dir.getPais()}`;
+    }
+
     getComprador() {
         return this.comprador;
     }

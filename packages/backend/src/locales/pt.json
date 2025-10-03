@@ -1,0 +1,14 @@
+{
+    "pendiente": "Seu pedido está pendente de confirmação.",
+    "confirmado": "Seu pedido foi confirmado.",
+    "en_preparacion": "Seu pedido está em preparação.",
+    "enviado": "Seu pedido está sendo enviado.",
+    "entregado": "Seu pedido foi entregue.",
+    "cancelado": "Seu pedido foi cancelado.",
+    "etiquetas": {
+        "comprador": "Comprador",
+        "productos": "Produtos",
+        "total": "Total",
+        "direccion": "Endereço de entrega"
+    }
+}
