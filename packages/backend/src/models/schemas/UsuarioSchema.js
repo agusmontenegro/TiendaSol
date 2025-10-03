@@ -35,7 +35,7 @@ export const usuarioSchema = new mongoose.Schema({
     fechaAlta: {
         type: Date,
         default: Date.now(),
-    },
+    }
 });
 
 usuarioSchema.statics.findByRol = function (rol) {

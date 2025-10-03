@@ -48,12 +48,6 @@ export class Usuario {
         return this.fechaAlta;
     }
 
-    setNombre(valor) {
-        if (!valor)
-            throw new CampoRequerido("Nombre");
-        this.nombre = valor;
-    }
-
     setEmail(valor) {
         this.email = valor || null;
     }
@@ -73,5 +67,11 @@ export class Usuario {
 
     setFechaAlta(valor) {
         this.fechaAlta = valor || new Date();
+    }
+
+    setIdioma(valor) {
+        if (!valor)
+            throw new CampoRequerido("Idioma");
+        this.idioma = valor;
     }
 }

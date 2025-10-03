@@ -104,7 +104,7 @@ export class PedidoService {
     const pedidoCreado = await this.pedidoRepository.crear(pedido);
 
     //Este metodo devuelve una notificacion pero decido no usarlo ahora
-    await this.notificacionService.notificarVendedorPedidoCreado(pedido);
+    await this.notificacionService.notificarVendedorPedidoCreado(pedidoCreado);
 
     return pedidoCreado;
   }
