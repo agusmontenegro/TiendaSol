@@ -71,6 +71,14 @@ export default function pedidoRoutes(getController) {
         }
     });
 
+    router.patch(pathPedido + "/:pedidoId", async (req, res, next)=>{
+        try{
+            await getController(PedidoController).actualizarEstado(req, res)
+        }catch(err){
+            next(err)
+        }
+    })
+
     router.use(pedidoErrorHandler);
 
     return router;

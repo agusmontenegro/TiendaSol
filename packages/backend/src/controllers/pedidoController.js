@@ -104,4 +104,10 @@ export class PedidoController {
         res.status(200).json(pedidosPaginados);
     }
 
+    async actualizarEstado(req,res){
+        const body = req.body
+        pedidoActualizado = await this.pedidoService.actualizarEstado(body)
+        res.status(200).json(pedidoActualizado)
+    }
+
 }
