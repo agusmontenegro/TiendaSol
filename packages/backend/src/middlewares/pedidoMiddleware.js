@@ -1,7 +1,10 @@
+import { CampoInconsistente } from "../errors/campoInconsistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { FormatoInvalido } from "../errors/formatoInvalido.js";
 import { PermisoDenegado } from "../errors/permisoDenegado.js";
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
+import { StockInsuficiente } from "../errors/stockInsuficiente.js";
+import { TransicionInvalida } from "../errors/transicionInvalida.js";
 
 export function pedidoErrorHandler(err, _req, res, _next) {
     console.log(err.message);
@@ -24,6 +27,19 @@ export function pedidoErrorHandler(err, _req, res, _next) {
     if(err.constructor.name === PermisoDenegado.name){
        res.status(400).json({ message: err.message }); 
     }
+
+    if(err.constructor.name === StockInsuficiente.name){
+       res.status(400).json({ message: err.message }); 
+    }
+
+    if(err.constructor.name === CampoInconsistente.name){
+       res.status(400).json({ message: err.message }); 
+    }
+
+    if(err.constructor.name === TransicionInvalida.name){
+       res.status(400).json({ message: err.message }); 
+    }
+
 
     res.status(500).json({ error: "Ups. Algo sucedio en el servidor." });
 }

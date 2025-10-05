@@ -55,4 +55,8 @@ export class PedidoRepository {
         await PedidoModel.findByIdAndUpdate(pedido.id, {estado : pedido.estado});
     }
 
+    async buscarPorUsuario(usuario){
+        return await PedidoModel.findByComprador(usuario.id);
+    }
+
 }

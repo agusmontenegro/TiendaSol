@@ -4,6 +4,7 @@ import { Pedido } from "../models/entities/pedido/pedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
 import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { PermisoDenegado } from "../errors/permisoDenegado.js";
+import { CampoInconsistente } from "../errors/campoInconsistente.js";
 
 export class PedidoService {
 
@@ -49,66 +50,32 @@ export class PedidoService {
       moneda: nuevoPedidoJSON.moneda
     });
 
-    //Verifico que cada uno de los items existan    
-    const itemsInexistentes = [];
+    //Verifico que cada uno de los items existan  y si existen los agrego  
     
     if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
       throw new CampoRequerido("items")
 
-    for (const item of nuevoPedidoJSON.items) {
-      try {
-        await this.productoService.buscarPorId(item.productoId);
-
-      const item = new ItemPedido({
-        producto,
-        cantidad: itemData.cantidad,
-        precioUnitario: producto.precio
-      });
-
-      pedido.agregarItem(item);
-      }
-      catch (error) {
-        if (error instanceof RecursoNoExistente)
-          itemsInexistentes.push(item);
-        else
-          throw error;
-      }
-    }
-
-    if (itemsInexistentes.length > 0) {
-      throw new Error(`Los siguientes productos no tienen stock suficiente: ${itemsInexistentes.map(i => i.productoId).join(", ")}`);
-    }
-
-   
+    if (!pedido.tieneMismaMoneda())
+      throw new CampoInconsistente("moneda","todos los productos deben tener la misma moneda");
 
     for (const itemData of nuevoPedidoJSON.items) {
-      const producto = await this.productoService.buscarPorId(itemData.productoId);
+        const producto = await this.productoService.buscarPorId(itemData.productoId);
 
+        const item = new ItemPedido({
+          producto,
+          cantidad: itemData.cantidad,
+          precioUnitario: producto.precio
+        });
+
+        pedido.agregarItem(item);
     }
-
     pedido.calcularTotal();
 
-    if (!pedido.validarStock()) {
-      throw new Error("Uno o más productos no tienen stock suficiente");
-    }
-
     //Bajo stock
-    for (const item of pedido.items) {
-      const producto = item.getProducto();
-      producto.reducirStock(item.getCantidad());
-
-      await this.productoService.actualizarStock(item);
-    }
-
-    if (!pedido.tieneVendedorUnico())
-      throw new Error("Todos los productos deben pertenecer al mismo vendedor");
-
-    if (!pedido.tieneMismaMoneda())
-      throw new Error("Todos los productos deben tener la misma moneda");
+    await this.productoService.actualizarStock(pedido)
 
     const pedidoCreado = await this.pedidoRepository.crear(pedido);
 
-    //Este metodo devuelve una notificacion pero decido no usarlo ahora
     await this.notificacionService.notificarVendedorPedidoCreado(pedidoCreado);
 
     return pedidoCreado;
@@ -121,6 +88,10 @@ export class PedidoService {
       throw new RecursoNoExistente("Pedido", id);
 
     return pedido;
+  }
+
+  async buscarPorUsuario(usuario){
+    return await this.pedidoRepository.buscarPorUsuario(usuario);
   }
 
   async actualizarEstado(solicitudDeActualizacion){
@@ -140,9 +111,13 @@ export class PedidoService {
     pedido.actualizarEstado(estado, usuario, motivo);
     await this.pedidoRepository.actualizar(pedido);
     // notificar al vendedor si se cancelo
-    await this.notificacionService.notificarVendedorPedidoCancelado(pedido);
+    if(estado === EstadoPedido.CANCELADO){
+      await this.notificacionService.notificarVendedorPedidoCancelado(pedido);
+    }
     // notificar al comprado si se envio
-    await this.notificacionService.notificarCompradorPedidoEnviado(pedidoCreado);
+    else if(estado === EstadoPedido.ENVIADO){
+      await this.notificacionService.notificarCompradorPedidoEnviado(pedido);
+    }
 
     return pedido;
   }

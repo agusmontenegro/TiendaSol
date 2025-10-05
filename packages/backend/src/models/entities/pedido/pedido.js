@@ -3,6 +3,8 @@ import { CambioEstadoPedido } from "./cambioEstadoPedido.js"
 import { TransicionesDeEstado } from "./estadoPedido.js";
 import { esEstadoValido } from "../../../utils/helpers.js";
 import { CampoRequerido } from "../../../errors/campoRequerido.js"
+import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
+import { TransicionInvalida } from "../../../errors/transicionInvalida.js";
 
 export class Pedido {
     constructor(pedidoData) {
@@ -30,16 +32,12 @@ export class Pedido {
     }
 
     actualizarEstado(nuevoEstado, quien, motivo) {
-        if (!nuevoEstado) {
-            throw new Error("Para realizar cambios de estado el nuevo estado no debe ser nulo")
-        }
-
-        if (!esEstadoValido(nuevoEstado)) {
-            throw new Error(`El nuevo estado es inválido: ${nuevoEstado}`);
+        if (!esEstadoValido(nuevoEstado) || !nuevoEstado) {
+            throw new FormatoInvalido("estado");
         }
 
         if (!TransicionesDeEstado.puedeTransicionar(this.estado, nuevoEstado)) {
-            throw new Error(`Transición inválida: no se puede pasar de ${this.estado} a ${nuevoEstado}`);
+            throw new TransicionInvalida(this.estado, nuevoEstado);
         }
 
         const cambioEstado = new CambioEstadoPedido({ estado: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })

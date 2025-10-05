@@ -93,4 +93,10 @@ export class UsuarioController {
 
     res.json(usuarioActualizado);
   }
+
+  async obtenerHistorialDePedidos(req,res){
+    const {usuarioId} = req.params
+    const historialPedidos = await this.usuarioService.obtenerHistorialPedidos(usuarioId);
+    res.status(200).json(historialPedidos);
+  }
 }

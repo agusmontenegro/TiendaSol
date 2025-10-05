@@ -1,4 +1,5 @@
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
+import { StockInsuficiente } from "../errors/stockInsuficiente.js";
 import { Producto } from "../models/entities/producto/producto.js";
 
 export class ProductoService {
@@ -40,7 +41,14 @@ export class ProductoService {
         return producto;
     }
 
-    async actualizarStock(producto) {
+    async actualizarStock(pedido) {
+        if (!pedido.validarStock()) {
+            throw new StockInsuficiente();
+        }
+        for (const item of pedido.items) {
+            const producto = item.getProducto();
+            producto.reducirStock(item.getCantidad());
+        }
         await this.productoRepository.actualizarStock(producto);
     }
 }
