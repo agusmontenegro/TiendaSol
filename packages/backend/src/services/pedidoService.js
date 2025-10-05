@@ -1,6 +1,7 @@
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Pedido } from "../models/entities/pedido/pedido.js";
+import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
 import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { PermisoDenegado } from "../errors/permisoDenegado.js";
@@ -40,6 +41,7 @@ export class PedidoService {
     };
   }
 
+  //Crea un pedido PENDIENTE notificando al vendedor y actualizando stock de items
   async crear(nuevoPedidoJSON) {
 
     const comprador = await this.usuarioService.buscarPorId(nuevoPedidoJSON.compradorId);

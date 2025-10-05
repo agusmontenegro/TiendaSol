@@ -39,11 +39,14 @@ export class NotificacionRepository {
   }
 
   async buscarPorPagina(page, limit, filtros) {
-    const { leidas } = filtros;
+    const { usuarioId, leidas } = filtros;
     let query = {};
 
     if (leidas)
       query.leida = leidas;
+
+    if (usuarioId)
+      query['usuarioDestino._id'] = usuarioId;
 
     const skip = (page - 1) * limit;
     const notificaciones = await NotificacionModel.find(query)

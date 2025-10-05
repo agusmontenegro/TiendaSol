@@ -2,8 +2,8 @@ import { PedidoModel } from "../schemas/pedidoSchema.js";
 
 export class PedidoRepository {
     async buscarPorId(id) {
-        const documento = await PedidoModel.findById(id);
-        return documento;
+        const pedido = await PedidoModel.findById(id);
+        return pedido;
     }
 
     async buscarTodos(filtros) {
@@ -51,12 +51,15 @@ export class PedidoRepository {
         return pedidoEliminado;
     }
 
-    async actualizar(pedido){
-        await PedidoModel.findByIdAndUpdate(pedido.id, {estado : pedido.estado});
-    }
-
-    async buscarPorUsuario(usuario){
-        return await PedidoModel.findByComprador(usuario.id);
+    async actualizar(pedido) {
+        return await PedidoModel.findOneAndUpdate(
+            { _id: pedido.id },
+            pedido,
+            {
+                new: true,
+                runValidators: true,
+                upsert: false
+            });
     }
 
 }

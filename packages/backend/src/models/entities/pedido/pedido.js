@@ -40,7 +40,7 @@ export class Pedido {
             throw new TransicionInvalida(this.estado, nuevoEstado);
         }
 
-        const cambioEstado = new CambioEstadoPedido({ estado: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
+        const cambioEstado = new CambioEstadoPedido({ estadoPedido: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
         this.estado = nuevoEstado;
         this.agregarAlHistorialDeEstados(cambioEstado);
     }

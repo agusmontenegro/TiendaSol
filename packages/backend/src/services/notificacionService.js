@@ -65,6 +65,31 @@ export class NotificacionService {
     await this.crear(notificacion)
   }
 
+  async notificarPedidoConfirmado(pedido) {
+    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+    await this.crear(notificacion)
+  }
+
+  async notificarPedidoPreparado(pedido) {
+    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+    await this.crear(notificacion)
+  }
+
+  async notificarPedidoEnviado(pedido) {
+    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+    await this.crear(notificacion)
+  }
+
+  async notificarPedidoEntregado(pedido) {
+    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+    await this.crear(notificacion)
+  }
+
+  async notificarPedidoCancelado(pedido) {
+    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
+    await this.crear(notificacion)
+  }
+
   async crear(nuevaNotificacionJSON) {
     const nuevaNotificacion = new Notificacion({
       usuarioDestino: nuevaNotificacionJSON.usuarioDestino,
@@ -73,5 +98,24 @@ export class NotificacionService {
 
     const notificacionGuardada = await this.notificacionRepository.crear(nuevaNotificacion);
     return notificacionGuardada;
+  }
+
+  async buscarPorId(id) {
+    const notificacion = await this.notificacionRepository.buscarPorId(id);
+
+    if (!notificacion)
+      throw new RecursoNoExistente("Notificacion", id);
+
+    return notificacion;
+  }
+
+  async eliminar(id) {
+    const notificacionEliminada = await this.notificacionRepository.eliminar(id);
+
+    if (!notificacionEliminada) {
+      throw new RecursoNoExistente("Notificacion", id);
+    }
+
+    return notificacionEliminada;
   }
 }
