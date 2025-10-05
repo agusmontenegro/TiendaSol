@@ -1,13 +1,12 @@
 import mongoose from "mongoose";
 import { Moneda } from "../entities/Moneda.js";
-import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
 import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
 import { itemPedidoSchema } from "./itemPedidoSchema.js";
 import { Pedido } from "../entities/pedido/pedido.js";
 import { usuarioSchema } from "./usuarioSchema.js";
 import { direccionEntregaSchema } from "./direccionEntregaSchema.js";
 
-const pedidoSchema = new mongoose.Schema({
+export const pedidoSchema = new mongoose.Schema({
   comprador: {
     type: usuarioSchema,
     required: true,

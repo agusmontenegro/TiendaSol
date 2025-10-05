@@ -31,7 +31,7 @@ export class Pedido {
 
     actualizarEstado(nuevoEstado, quien, motivo) {
         if (!nuevoEstado) {
-            throw new Error("Para realizar cambios de estado el nuevo estado no debe ser nulo")
+            throw new CampoRequerido("Estado")
         }
 
         if (!esEstadoValido(nuevoEstado)) {
@@ -42,7 +42,7 @@ export class Pedido {
             throw new Error(`Transición inválida: no se puede pasar de ${this.estado} a ${nuevoEstado}`);
         }
 
-        const cambioEstado = new CambioEstadoPedido({ estado: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
+        const cambioEstado = new CambioEstadoPedido({ estadoPedido: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
         this.estado = nuevoEstado;
         this.agregarAlHistorialDeEstados(cambioEstado);
     }
