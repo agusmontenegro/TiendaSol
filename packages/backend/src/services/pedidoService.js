@@ -1,6 +1,7 @@
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Pedido } from "../models/entities/pedido/pedido.js";
+import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
 
 export class PedidoService {
@@ -37,6 +38,7 @@ export class PedidoService {
     };
   }
 
+  //Crea un pedido PENDIENTE notificando al vendedor y actualizando stock de items
   async crear(nuevoPedidoJSON) {
 
     const comprador = await this.usuarioService.buscarPorId(nuevoPedidoJSON.compradorId);
@@ -116,6 +118,78 @@ export class PedidoService {
       throw new RecursoNoExistente("Pedido", id);
 
     return pedido;
+  }
+
+  async confirmar(id) {
+    const pedido = await this.pedidoRepository.buscarPorId(id);
+
+    if (!pedido)
+      throw new RecursoNoExistente("Pedido", id);
+
+    pedido.setEstado(EstadoPedido.CONFIRMADO)
+    const pedidoConfirmado = await this.pedidoRepository.actualizar(pedido);
+
+    await this.notificacionService.notificarPedidoConfirmado(pedidoConfirmado);
+
+    return pedidoConfirmado;
+  }
+
+  async preparar(id) {
+    const pedido = await this.pedidoRepository.buscarPorId(id);
+
+    if (!pedido)
+      throw new RecursoNoExistente("Pedido", id);
+
+    pedido.setEstado(EstadoPedido.EN_PREPARACION)
+    const pedidoPreparado = await this.pedidoRepository.actualizar(pedido);
+
+    //No se si hace falta, no lo aclara en el tp
+    //await this.notificacionService.notificarPedidoPreparado(pedidoPreparado);
+
+    return pedidoPreparado;
+  }
+
+  async enviar(id) {
+    const pedido = await this.pedidoRepository.buscarPorId(id);
+
+    if (!pedido)
+      throw new RecursoNoExistente("Pedido", id);
+
+    pedido.setEstado(EstadoPedido.ENVIADO)
+    const pedidoEnviado = await this.pedidoRepository.actualizar(pedido);
+
+    await this.notificacionService.notificarPedidoEnviado(pedidoEnviado);
+
+    return pedidoEnviado;
+  }
+
+  async entregar(id) {
+    const pedido = await this.pedidoRepository.buscarPorId(id);
+
+    if (!pedido)
+      throw new RecursoNoExistente("Pedido", id);
+
+    pedido.setEstado(EstadoPedido.ENTREGADO)
+    const pedidoEntregado = await this.pedidoRepository.actualizar(pedido);
+
+    //No se si hace falta, no lo aclara en el tp
+    //await this.notificacionService.notificarPedidoEntregado(pedidoEntregado);
+
+    return pedidoEntregado;
+  }
+
+  async cancelar(id) {
+    const pedido = await this.pedidoRepository.buscarPorId(id);
+
+    if (!pedido)
+      throw new RecursoNoExistente("Pedido", id);
+
+    pedido.setEstado(EstadoPedido.CANCELADO)
+    const pedidoCancelado = await this.pedidoRepository.actualizar(pedido);
+
+    await this.notificacionService.notificarPedidoCancelado(pedidoCancelado);
+
+    return pedidoCancelado;
   }
 
 }

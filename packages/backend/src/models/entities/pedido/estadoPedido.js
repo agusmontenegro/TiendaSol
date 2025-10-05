@@ -20,6 +20,11 @@ export class TransicionesDeEstado {
     });
 
     static puedeTransicionar(de, a) {
+        // Permitir transición inicial desde estado no definido
+        if ((de === undefined || de === null) && a === EstadoPedido.PENDIENTE) {
+            return true;
+        }
+
         const posibles = this.transicionesValidas[de] || [];
         return posibles.includes(a);
     }

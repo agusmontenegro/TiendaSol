@@ -17,6 +17,14 @@ export default function notificacionRoutes(getController) {
         }
     });
 
+    router.delete(pathNotificacion + "/:notificacionId", async (req, res, next) => {
+        try {
+            await getController(NotificacionController).eliminar(req, res);
+        } catch (err) {
+            next(err)
+        }
+    });
+
     router.use(notificacionErrorHandler);
 
     return router;

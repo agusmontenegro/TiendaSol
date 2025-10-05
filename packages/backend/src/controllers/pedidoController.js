@@ -15,6 +15,71 @@ export class PedidoController {
         res.status(201).json(nuevoPedido);
     }
 
+    async confirmar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedidoConfirmado = await this.pedidoService.confirmar(pedidoId);
+        res.status(201).json(pedidoConfirmado);
+    }
+
+    async preparar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedidoPreparado = await this.pedidoService.preparar(pedidoId);
+        res.status(201).json(pedidoPreparado);
+    }
+
+    async enviar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedidoEnviado = await this.pedidoService.enviar(pedidoId);
+        res.status(201).json(pedidoEnviado);
+    }
+
+    async entregar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedidoEntregado = await this.pedidoService.entregar(pedidoId);
+        res.status(201).json(pedidoEntregado);
+    }
+
+    async cancelar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedidoCancelado = await this.pedidoService.cancelar(pedidoId);
+        res.status(201).json(pedidoCancelado);
+    }
+
     async buscarPorId(req, res) {
         const { pedidoId } = req.params;
 
