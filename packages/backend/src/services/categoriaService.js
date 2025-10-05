@@ -7,6 +7,11 @@ export class CategoriaService {
     this.categoriaRepository = categoriaRepository;
   }
 
+  async buscarTodos() {
+    const categorias = await this.categoriaRepository.buscarTodos();
+    return categorias;
+  }
+
   async buscarPorId(id) {
     const categoria = await this.categoriaRepository.buscarPorId(id);
 
