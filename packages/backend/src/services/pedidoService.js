@@ -43,15 +43,29 @@ export class PedidoService {
 
     const comprador = await this.usuarioService.buscarPorId(nuevoPedidoJSON.compradorId);
 
+     const pedido = new Pedido({
+      comprador,
+      direccionEntrega: nuevoPedidoJSON.direccionEntrega,
+      moneda: nuevoPedidoJSON.moneda
+    });
+
     //Verifico que cada uno de los items existan    
     const itemsInexistentes = [];
-
+    
     if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
       throw new CampoRequerido("items")
 
     for (const item of nuevoPedidoJSON.items) {
       try {
         await this.productoService.buscarPorId(item.productoId);
+
+      const item = new ItemPedido({
+        producto,
+        cantidad: itemData.cantidad,
+        precioUnitario: producto.precio
+      });
+
+      pedido.agregarItem(item);
       }
       catch (error) {
         if (error instanceof RecursoNoExistente)
@@ -65,22 +79,11 @@ export class PedidoService {
       throw new Error(`Los siguientes productos no tienen stock suficiente: ${itemsInexistentes.map(i => i.productoId).join(", ")}`);
     }
 
-    const pedido = new Pedido({
-      comprador,
-      direccionEntrega: nuevoPedidoJSON.direccionEntrega,
-      moneda: nuevoPedidoJSON.moneda
-    });
+   
 
     for (const itemData of nuevoPedidoJSON.items) {
       const producto = await this.productoService.buscarPorId(itemData.productoId);
 
-      const item = new ItemPedido({
-        producto,
-        cantidad: itemData.cantidad,
-        precioUnitario: producto.precio
-      });
-
-      pedido.agregarItem(item);
     }
 
     pedido.calcularTotal();
