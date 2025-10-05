@@ -51,4 +51,8 @@ export class PedidoRepository {
         return pedidoEliminado;
     }
 
+    async actualizar(pedido){
+        await PedidoModel.findByIdAndUpdate(pedido.id, {estado : pedido.estado});
+    }
+
 }

@@ -2,6 +2,8 @@ import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Pedido } from "../models/entities/pedido/pedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
+import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
+import { PermisoDenegado } from "../errors/permisoDenegado.js";
 
 export class PedidoService {
 
@@ -118,4 +120,27 @@ export class PedidoService {
     return pedido;
   }
 
+  async actualizarEstado(solicitudDeActualizacion){
+    const { pedidoId, estado, usuarioId, motivo } = solicitudDeActualizacion;
+
+    const pedido = await this.pedidoRepository.findById(pedidoId);
+    const usuario = await this.usuarioService.findById(usuarioId);
+
+    // chequear que 
+    if(usuario.tipoUsuario === "VENDEDOR" && estado == EstadoPedido.CANCELADO){
+      throw new PermisoDenegado(usuario.tipoUsuario, "cancelar un pedido");
+    }
+    else if(usuario.tipoUsuario === "COMPRADOR" && estado === EstadoPedido.ENVIADO){
+      throw new PermisoDenegado(usuario.tipoUsuario, "marcar como enviado un pedido");
+    }
+
+    pedido.actualizarEstado(estado, usuario, motivo);
+    await this.pedidoRepository.actualizar(pedido);
+    // notificar al vendedor si se cancelo
+    await this.notificacionService.notificarVendedorPedidoCancelado(pedido);
+    // notificar al comprado si se envio
+    await this.notificacionService.notificarCompradorPedidoEnviado(pedidoCreado);
+
+    return pedido;
+  }
 }
