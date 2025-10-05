@@ -1,4 +1,4 @@
-import { ProductoModel } from "../schemas/productoSchema.js";
+import { ProductoModel } from "../schemas/ProductoSchema.js";
 
 export class ProductoRepository {
 

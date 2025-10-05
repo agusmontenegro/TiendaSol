@@ -1,4 +1,4 @@
-import { CategoriaModel } from "../schemas/categoriaSchema.js";
+import { CategoriaModel } from "../schemas/CategoriaSchema.js";
 
 export class CategoriaRepository {
 

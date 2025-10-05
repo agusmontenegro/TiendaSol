@@ -3,7 +3,6 @@ import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Pedido } from "../models/entities/pedido/pedido.js";
 import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
-import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { PermisoDenegado } from "../errors/permisoDenegado.js";
 import { CampoInconsistente } from "../errors/campoInconsistente.js";
 
