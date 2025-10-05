@@ -6,7 +6,7 @@ jest.mock("../../services/productoService.js", () => {
     ProductoService: jest.fn().mockImplementation(() => ({
       listarPorVendedor: jest.fn().mockResolvedValue({
         data: [{ titulo: "Mock Producto" }],
-        meta: { total: 1, page: 1, limit: 20, totalPages: 1 }
+        meta: { total: 1, pagina: 1, limite: 20, totalPaginas: 1 }
       }),
       crear: jest.fn().mockResolvedValue({ _id: "abc", titulo: "Mock Producto" }),
       buscarPorId: jest.fn().mockResolvedValue({ _id: "abc", titulo: "Mock Producto" })
@@ -24,12 +24,14 @@ describe("ProductoController routes", () => {
     const getController = (ControllerClass) => new ControllerClass();
     app.use(productoRoutesFactory(getController));
     app.use((err, req, res, next) => {
-      res.status(500).json({ error: err.message });
+      res.status(err.status || 500).json({ error: err.message });
     });
   });
 
-  it("GET /productos requiere vendedorId (query) y responde 200 con estructura", async () => {
-    const res = await request(app).get("/productos?vendedorId=64a3b2f00000000000000001").expect(200);
+  it("GET /productos/:vendedorId responde 200 con estructura data/meta", async () => {
+    const vendedorId = "64a3b2f00000000000000001";
+    const res = await request(app).get(`/productos/${vendedorId}`).expect(200);
+
     expect(res.body).toHaveProperty("data");
     expect(res.body).toHaveProperty("meta");
     expect(Array.isArray(res.body.data)).toBe(true);
