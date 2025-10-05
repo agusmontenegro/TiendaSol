@@ -2,13 +2,20 @@ import { ProductoService } from "../productoService.js";
 
 describe("ProductoService.listarPorVendedor", () => {
   it("lanza 400 si no llega vendedorId (ni email ni nombre)", async () => {
-    const service = new ProductoService({ buscar: jest.fn() });
+    const service = new ProductoService({ buscarPorOpciones: jest.fn() });
     await expect(service.listarPorVendedor({})).rejects.toMatchObject({ status: 400 });
   });
 
-  it("normaliza parametros y llama al repo", async () => {
-    const fakeRepo = { buscar: jest.fn().mockResolvedValue({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 1 } }) };
-    const service = new ProductoService(fakeRepo);
+  it("normaliza parametros y llama al repo (buscarPorOpciones)", async () => {
+    const RepoFalso = {
+      buscarPorOpciones: jest.fn().mockResolvedValue({
+        data: [],
+        meta: { total: 0, pagina: 1, limite: 20, totalPaginas: 1 }
+      })
+    };
+
+    const service = new ProductoService(RepoFalso);
+
     const res = await service.listarPorVendedor({
       vendedorId: "64a3b2f00000000000000001",
       q: "auriculares",
@@ -20,16 +27,19 @@ describe("ProductoService.listarPorVendedor", () => {
       order: "desc"
     });
 
-    expect(fakeRepo.buscar).toHaveBeenCalledTimes(1);
-    const calledWith = fakeRepo.buscar.mock.calls[0][0];
+    expect(RepoFalso.buscarPorOpciones).toHaveBeenCalledTimes(1);
+
+    const calledWith = RepoFalso.buscarPorOpciones.mock.calls[0][0];
+
     expect(calledWith.vendedorId).toBe("64a3b2f00000000000000001");
-    expect(calledWith.term).toBe("auriculares");
-    expect(calledWith.minPrice).toBe(10);
-    expect(calledWith.maxPrice).toBe(100);
-    expect(calledWith.page).toBe(2);
-    expect(calledWith.limit).toBe(5);
-    expect(calledWith.sort.field).toBe("ventas");
-    expect(calledWith.sort.order).toBe("desc");
+    expect(calledWith.termino).toBe("auriculares");
+    expect(calledWith.precioMinimo).toBe(10);
+    expect(calledWith.precioMaximo).toBe(100);
+    expect(calledWith.pagina).toBe(2);
+    expect(calledWith.limite).toBe(5);
+    expect(calledWith.orden).toBeDefined();
+    expect(calledWith.orden.campo).toBe("ventas");
+    expect(calledWith.orden.direccion).toBe("desc");
     expect(res).toHaveProperty("data");
     expect(res).toHaveProperty("meta");
   });
