@@ -159,12 +159,12 @@ describe("🧩 PedidoService", () => {
     await expect(pedidoService.actualizarEstado(solicitud)).rejects.toThrow(PermisoDenegado);
   });
 
- test("actualizarEstado actualiza y notifica correctamente cuando se envía", async () => {
+  test("actualizarEstado actualiza y notifica correctamente cuando se envía", async () => {
     // Arrange
     const pedido = new Pedido({
-        comprador: {},
-        direccionEntrega: {},
-        moneda: "ARS",
+      comprador: {},
+      direccionEntrega: {},
+      moneda: "ARS",
     });
 
     // Estado inicial válido para poder pasar a ENVIADO
@@ -172,16 +172,16 @@ describe("🧩 PedidoService", () => {
 
     mockPedidoRepository.findById.mockResolvedValue(pedido);
     mockUsuarioService.findById.mockResolvedValue({
-        id: "v1",
-        tipoUsuario: "VENDEDOR",
+      id: "v1",
+      tipoUsuario: "VENDEDOR",
     });
     mockPedidoRepository.actualizar.mockResolvedValue();
 
     const solicitud = {
-        pedidoId: "p1",
-        estado: EstadoPedido.ENVIADO,
-        usuarioId: "v1",
-        motivo: "enviado",
+      pedidoId: "p1",
+      estado: EstadoPedido.ENVIADO,
+      usuarioId: "v1",
+      motivo: "enviado",
     };
 
     // Act
@@ -191,7 +191,7 @@ describe("🧩 PedidoService", () => {
     expect(resultado.getEstado()).toBe(EstadoPedido.ENVIADO);
     expect(mockPedidoRepository.actualizar).toHaveBeenCalled();
     expect(mockNotificacionService.notificarCompradorPedidoEnviado).toHaveBeenCalled();
-});
+  });
   test("actualizarEstado actualiza y notifica cuando se cancela", async () => {
     // Arrange
     const pedido = new Pedido({ comprador: {}, direccionEntrega: {}, moneda: "ARS" });
