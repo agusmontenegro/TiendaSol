@@ -11,10 +11,6 @@ export class CambioEstadoPedido {
             throw new Error(`Tipo de estado es inválido: ${cambioEstadoData.estadoPedido}`);
         }
 
-        if (!cambioEstadoData.pedido) {
-            throw new CampoRequerido("Pedido")
-        }
-
         if (!cambioEstadoData.usuario) {
             throw new CampoRequerido("Usuario")
         }
@@ -25,7 +21,6 @@ export class CambioEstadoPedido {
 
         this.fecha = cambioEstadoData.fecha || new Date()
         this.estadoPedido = cambioEstadoData.estado
-        this.pedido = cambioEstadoData.pedido
         this.usuario = cambioEstadoData.usuario
         this.motivo = cambioEstadoData.motivo
     }
@@ -36,10 +31,6 @@ export class CambioEstadoPedido {
 
     getEstado() {
         return this.estado
-    }
-
-    getPedido() {
-        return this.pedido
     }
 
     getUsuario() {
@@ -62,13 +53,6 @@ export class CambioEstadoPedido {
             throw new Error(`Tipo de estado es inválido: ${estado}`);
         }
         this.estadoPedido = estado;
-    }
-
-    setPedido(pedido) {
-        if (!pedido) {
-            throw new CampoRequerido("Pedido");
-        }
-        this.pedido = pedido;
     }
 
     setUsuario(usuario) {

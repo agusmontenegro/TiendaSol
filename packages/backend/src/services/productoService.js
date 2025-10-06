@@ -48,7 +48,29 @@ export class ProductoService {
         for (const item of pedido.items) {
             const producto = item.getProducto();
             producto.reducirStock(item.getCantidad());
+            await this.productoRepository.actualizarStock(producto);
         }
-        await this.productoRepository.actualizarStock(producto);
+    }
+
+    async buscarTodos(page, limit, filtros) {
+        const numeroPagina = Math.max(Number(page), 1);
+        const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100);
+
+        const productos = await this.productoRepository.buscarPorPagina(
+            numeroPagina,
+            elementosXPagina,
+            filtros
+        );
+
+        const total = await this.productoRepository.contarTodos();
+        const totalPaginas = Math.ceil(total / elementosXPagina);
+
+        return {
+            pagina: numeroPagina,
+            perPage: elementosXPagina,
+            total: total,
+            totalPaginas: totalPaginas,
+            data: productos,
+        };
     }
 }

@@ -46,7 +46,7 @@ export class NotificacionRepository {
       query.leida = leidas;
 
     if (usuarioId)
-      query['usuarioDestino._id'] = usuarioId;
+      query['usuarioDestino'] = usuarioId;
 
     const skip = (page - 1) * limit;
     const notificaciones = await NotificacionModel.find(query)

@@ -1,5 +1,4 @@
 import { EstadoPedido } from "./estadoPedido.js"
-import { CambioEstadoPedido } from "./cambioEstadoPedido.js"
 import { TransicionesDeEstado } from "./estadoPedido.js";
 import { esEstadoValido } from "../../../utils/helpers.js";
 import { CampoRequerido } from "../../../errors/campoRequerido.js"
@@ -22,7 +21,6 @@ export class Pedido {
         this.total = 0
         this.moneda = pedidoData.moneda
         this.direccionEntrega = pedidoData.direccionEntrega
-        this.estado = EstadoPedido.PENDIENTE
         this.fechaDeCreacion = new Date()
         this.historialEstados = []
     }
@@ -40,10 +38,16 @@ export class Pedido {
             throw new TransicionInvalida(this.estado, nuevoEstado);
         }
 
-        const cambioEstado = new CambioEstadoPedido({ estadoPedido: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
         this.estado = nuevoEstado;
-        this.agregarAlHistorialDeEstados(cambioEstado);
+
+        this.agregarAlHistorialDeEstados({
+            estadoPedido: nuevoEstado,
+            usuario: quien._id,
+            motivo: motivo,
+            fecha: new Date()
+        });
     }
+
 
     // uso los metodos get porque por mas que sean publicos los atributos
     // trato de mantener las reglas del OOP
@@ -89,7 +93,7 @@ export class Pedido {
 
     getDireccion() {
         const dir = this.direccionEntrega;
-        return `${dir.getCalle()} ${dir.getAltura()}, ${dir.getCiudad()}, ${dir.getProvincia()}, ${dir.getPais()}`;
+        return `${dir.calle} ${dir.altura}, ${dir.ciudad}, ${dir.provincia}, ${dir.pais}`;
     }
 
     getComprador() {

@@ -1,9 +1,13 @@
 import { PedidoModel } from "../schemas/PedidoSchema.js";
 
 export class PedidoRepository {
-    async buscarPorId(id) {
-        const pedido = await PedidoModel.findById(id);
-        return pedido;
+
+    async buscarPorId(pedidoId) {
+        return await PedidoModel.findById(pedidoId)
+            .populate({
+                path: 'items.producto',
+                populate: { path: 'vendedor' }
+            });
     }
 
     async buscarTodos(filtros) {
@@ -54,7 +58,10 @@ export class PedidoRepository {
     async actualizar(pedido) {
         return await PedidoModel.findOneAndUpdate(
             { _id: pedido.id },
-            pedido,
+            {
+                estado: pedido.estado,
+                historialEstados: pedido.historialEstados
+            },
             {
                 new: true,
                 runValidators: true,
