@@ -73,4 +73,42 @@ export class ProductoService {
             data: productos,
         };
     }
+
+    async listarPorVendedor(params = {}) {
+    const {
+      vendedorId,
+      vendedorEmail,
+      vendedorNombre,
+      q,
+      minPrice,
+      maxPrice,
+      page = 1,
+      limit = 20,
+      sort = "precio",
+      order = "ascendente",
+    } = params;
+
+    // Preferimos vendedorId; si no, usamos email o nombre
+    const vendedroElegido = vendedorId || vendedorEmail || vendedorNombre;
+    if (!vendedroElegido) {
+      const err = new Error("vendedorId (o vendedorEmail/vendedorNombre) es requerido");
+      err.status = 400;
+      throw err;
+    }
+
+    const opciones = {
+      vendedorId: vendedroElegido,
+      term: q,
+      minPrice: minPrice !== undefined ? (Number.isNaN(Number(minPrice)) ? undefined : Number(minPrice)) : undefined,
+      maxPrice: maxPrice !== undefined ? (Number.isNaN(Number(maxPrice)) ? undefined : Number(maxPrice)) : undefined,
+      page: Number(page) || 1,
+      limit: Number(limit) || 20,
+      sort: {
+        field: sort === "ventas" || sort === "mas_vendido" ? "ventas" : "precio",
+        order: order === "descendente" ? "descendente" : "ascendente"
+      }
+    };
+
+    return this.productoRepository.buscarPorOpciones(opciones);
+  }
 }
