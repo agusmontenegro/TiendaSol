@@ -24,20 +24,24 @@ export function pedidoErrorHandler(err, _req, res, _next) {
         return;
     }
 
-    if(err.constructor.name === PermisoDenegado.name){
-       res.status(400).json({ message: err.message }); 
+    if (err.constructor.name === PermisoDenegado.name) {
+        res.status(400).json({ message: err.message });
+        return;
     }
 
-    if(err.constructor.name === StockInsuficiente.name){
-       res.status(400).json({ message: err.message }); 
+    if (err.constructor.name === StockInsuficiente.name) {
+        res.status(400).json({ message: err.message });
+        return;
     }
 
-    if(err.constructor.name === CampoInconsistente.name){
-       res.status(400).json({ message: err.message }); 
+    if (err.constructor.name === CampoInconsistente.name) {
+        res.status(400).json({ message: err.message });
+        return;
     }
 
-    if(err.constructor.name === TransicionInvalida.name){
-       res.status(400).json({ message: err.message }); 
+    if (err.constructor.name === TransicionInvalida.name) {
+        res.status(400).json({ message: err.message });
+        return;
     }
 
 

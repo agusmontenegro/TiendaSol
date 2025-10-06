@@ -14,7 +14,7 @@ export class TransicionesDeEstado {
         [EstadoPedido.PENDIENTE]: [EstadoPedido.CONFIRMADO, EstadoPedido.CANCELADO],
         [EstadoPedido.CONFIRMADO]: [EstadoPedido.EN_PREPARACION, EstadoPedido.CANCELADO],
         [EstadoPedido.EN_PREPARACION]: [EstadoPedido.ENVIADO, EstadoPedido.CANCELADO],
-        [EstadoPedido.ENVIADO]: [EstadoPedido.ENTREGADO],
+        [EstadoPedido.ENVIADO]: [EstadoPedido.ENTREGADO, EstadoPedido.CANCELADO],
         [EstadoPedido.ENTREGADO]: [],
         [EstadoPedido.CANCELADO]: []
     });

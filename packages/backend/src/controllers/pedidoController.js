@@ -15,71 +15,6 @@ export class PedidoController {
         res.status(201).json(nuevoPedido);
     }
 
-    async confirmar(req, res) {
-        const { pedidoId } = req.params;
-
-        if (!pedidoId)
-            throw new CampoRequerido("pedidoId")
-
-        if (!isValidObjectId(pedidoId))
-            throw new FormatoInvalido("pedidoId")
-
-        const pedidoConfirmado = await this.pedidoService.confirmar(pedidoId);
-        res.status(201).json(pedidoConfirmado);
-    }
-
-    async preparar(req, res) {
-        const { pedidoId } = req.params;
-
-        if (!pedidoId)
-            throw new CampoRequerido("pedidoId")
-
-        if (!isValidObjectId(pedidoId))
-            throw new FormatoInvalido("pedidoId")
-
-        const pedidoPreparado = await this.pedidoService.preparar(pedidoId);
-        res.status(201).json(pedidoPreparado);
-    }
-
-    async enviar(req, res) {
-        const { pedidoId } = req.params;
-
-        if (!pedidoId)
-            throw new CampoRequerido("pedidoId")
-
-        if (!isValidObjectId(pedidoId))
-            throw new FormatoInvalido("pedidoId")
-
-        const pedidoEnviado = await this.pedidoService.enviar(pedidoId);
-        res.status(201).json(pedidoEnviado);
-    }
-
-    async entregar(req, res) {
-        const { pedidoId } = req.params;
-
-        if (!pedidoId)
-            throw new CampoRequerido("pedidoId")
-
-        if (!isValidObjectId(pedidoId))
-            throw new FormatoInvalido("pedidoId")
-
-        const pedidoEntregado = await this.pedidoService.entregar(pedidoId);
-        res.status(201).json(pedidoEntregado);
-    }
-
-    async cancelar(req, res) {
-        const { pedidoId } = req.params;
-
-        if (!pedidoId)
-            throw new CampoRequerido("pedidoId")
-
-        if (!isValidObjectId(pedidoId))
-            throw new FormatoInvalido("pedidoId")
-
-        const pedidoCancelado = await this.pedidoService.cancelar(pedidoId);
-        res.status(201).json(pedidoCancelado);
-    }
-
     async buscarPorId(req, res) {
         const { pedidoId } = req.params;
 
@@ -104,10 +39,33 @@ export class PedidoController {
         res.status(200).json(pedidosPaginados);
     }
 
-    async actualizarEstado(req,res){
+    async actualizarEstado(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
         const body = req.body
-        pedidoActualizado = await this.pedidoService.actualizarEstado(body)
+        const pedidoActualizado = await this.pedidoService.actualizarEstado(pedidoId, body)
         res.status(200).json(pedidoActualizado)
     }
 
+    async eliminar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedido = await this.pedidoService.buscarPorId(pedidoId);
+
+        if (!pedido)
+            throw new RecursoNoExistente("Pedido", pedidoId);
+
+        const pedidoEliminado = await this.pedidoService.eliminar(pedidoId);
+        res.status(200).json(pedidoEliminado);
+    }
 }

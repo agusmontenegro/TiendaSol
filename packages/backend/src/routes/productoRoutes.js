@@ -23,6 +23,14 @@ export default function productoRoutes(getController) {
         }
     });
 
+    router.get(pathProducto, async (req, res, next) => {
+        try {
+            await getController(ProductoController).buscarTodos(req, res);
+        } catch (err) {
+            next(err)
+        }
+    });
+
     router.use(productoErrorHandler);
 
     return router;

@@ -3,6 +3,7 @@ import { FormatoInvalido } from "../errors/formatoInvalido.js";
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Notificacion } from "../models/entities/notificacion/notificacion.js";
+import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 
 export class NotificacionService {
 
@@ -60,37 +61,40 @@ export class NotificacionService {
     return notificacionLeida;
   }
 
-  async notificarVendedorPedidoCreado(pedido) {
+  async notificarSegunEstado(pedido, estado) {
+    const acciones = {
+      [EstadoPedido.PENDIENTE]: () => this.notificarPedidoCreadoAlVendedor(pedido),
+      [EstadoPedido.CONFIRMADO]: () => this.notificarPedidoConfirmadoAlComprador(pedido),
+      [EstadoPedido.ENVIADO]: () => this.notificarPedidoEnviadoAlComprador(pedido),
+      [EstadoPedido.CANCELADO]: () => this.notificarPedidoCanceladoAlVendedor(pedido)
+    };
+
+    if (acciones[estado]) {
+      await acciones[estado]();
+    }
+  }
+
+  async notificarPedidoCreadoAlVendedor(pedido) {
     const notificacion = this.factoryNotificacion.crearPedidoCreadoParaVendedor(pedido);
-    await this.crear(notificacion)
+    await this.guardarNotificacion(notificacion)
   }
 
-  async notificarPedidoConfirmado(pedido) {
-    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-    await this.crear(notificacion)
+  async notificarPedidoConfirmadoAlComprador(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoConfirmadoParaComprador(pedido);
+    await this.guardarNotificacion(notificacion);
   }
 
-  async notificarPedidoPreparado(pedido) {
-    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-    await this.crear(notificacion)
+  async notificarPedidoEnviadoAlComprador(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoEnviadoParaComprador(pedido);
+    await this.guardarNotificacion(notificacion);
   }
 
-  async notificarPedidoEnviado(pedido) {
-    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-    await this.crear(notificacion)
+  async notificarPedidoCanceladoAlVendedor(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoCanceladoParaVendedor(pedido);
+    await this.guardarNotificacion(notificacion);
   }
 
-  async notificarPedidoEntregado(pedido) {
-    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-    await this.crear(notificacion)
-  }
-
-  async notificarPedidoCancelado(pedido) {
-    const notificacion = this.factoryNotificacion.crearSegunPedido(pedido);
-    await this.crear(notificacion)
-  }
-
-  async crear(nuevaNotificacionJSON) {
+  async guardarNotificacion(nuevaNotificacionJSON) {
     const nuevaNotificacion = new Notificacion({
       usuarioDestino: nuevaNotificacionJSON.usuarioDestino,
       mensaje: nuevaNotificacionJSON.mensaje

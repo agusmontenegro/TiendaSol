@@ -5,6 +5,7 @@ import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
 import { PermisoDenegado } from "../errors/permisoDenegado.js";
 import { CampoInconsistente } from "../errors/campoInconsistente.js";
+import { TipoUsuario } from "../models/entities/usuario/tipoUsuario.js";
 
 export class PedidoService {
 
@@ -45,39 +46,37 @@ export class PedidoService {
 
     const comprador = await this.usuarioService.buscarPorId(nuevoPedidoJSON.compradorId);
 
-     const pedido = new Pedido({
+    const pedido = new Pedido({
       comprador,
       direccionEntrega: nuevoPedidoJSON.direccionEntrega,
       moneda: nuevoPedidoJSON.moneda
     });
 
-    //Verifico que cada uno de los items existan  y si existen los agrego  
-    
+    //Verifico que cada uno de los items existan  y si existen los agrego 
     if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
       throw new CampoRequerido("items")
 
     if (!pedido.tieneMismaMoneda())
-      throw new CampoInconsistente("moneda","todos los productos deben tener la misma moneda");
+      throw new CampoInconsistente("moneda", "todos los productos deben tener la misma moneda");
 
     for (const itemData of nuevoPedidoJSON.items) {
-        const producto = await this.productoService.buscarPorId(itemData.productoId);
+      const producto = await this.productoService.buscarPorId(itemData.productoId);
 
-        const item = new ItemPedido({
-          producto,
-          cantidad: itemData.cantidad,
-          precioUnitario: producto.precio
-        });
+      const item = new ItemPedido({
+        producto,
+        cantidad: itemData.cantidad,
+        precioUnitario: producto.precio
+      });
 
-        pedido.agregarItem(item);
+      pedido.agregarItem(item);
     }
+
     pedido.calcularTotal();
 
-    //Bajo stock
     await this.productoService.actualizarStock(pedido)
-
+    pedido.actualizarEstado(EstadoPedido.PENDIENTE, comprador, "pedido creado");
     const pedidoCreado = await this.pedidoRepository.crear(pedido);
-
-    await this.notificacionService.notificarVendedorPedidoCreado(pedidoCreado);
+    await this.notificacionService.notificarSegunEstado(pedido, pedidoCreado.estado);
 
     return pedidoCreado;
   }
@@ -91,35 +90,60 @@ export class PedidoService {
     return pedido;
   }
 
-  async buscarPorUsuario(usuario){
+  async buscarPorUsuario(usuario) {
     return await this.pedidoRepository.buscarPorUsuario(usuario);
   }
 
-  async actualizarEstado(solicitudDeActualizacion){
-    const { pedidoId, estado, usuarioId, motivo } = solicitudDeActualizacion;
+  async actualizarEstado(pedidoId, solicitudDeActualizacion) {
+    const { estado, usuarioId, motivo } = solicitudDeActualizacion;
 
-    const pedido = await this.pedidoRepository.findById(pedidoId);
-    const usuario = await this.usuarioService.findById(usuarioId);
+    const pedido = await this.pedidoRepository.buscarPorId(pedidoId);
+    const usuario = await this.usuarioService.buscarPorId(usuarioId);
 
-    // chequear que 
-    if(usuario.tipoUsuario === "VENDEDOR" && estado == EstadoPedido.CANCELADO){
-      throw new PermisoDenegado(usuario.tipoUsuario, "cancelar un pedido");
+    if (!pedido) {
+      throw new RecursoNoExistente("Pedido", pedidoId);
     }
-    else if(usuario.tipoUsuario === "COMPRADOR" && estado === EstadoPedido.ENVIADO){
-      throw new PermisoDenegado(usuario.tipoUsuario, "marcar como enviado un pedido");
+
+    if (!usuario) {
+      throw new RecursoNoExistente("Usuario", usuarioId);
+    }
+
+    // chequear que
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.CONFIRMADO) {
+      throw new PermisoDenegado(usuario.tipo, "confirmar un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.EN_PREPARACION) {
+      throw new PermisoDenegado(usuario.tipo, "preparar un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.ENVIADO) {
+      throw new PermisoDenegado(usuario.tipo, "marcar como enviado un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.ENTREGADO) {
+      throw new PermisoDenegado(usuario.tipo, "marcar como entregado un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.VENDEDOR && estado == EstadoPedido.CANCELADO) {
+      throw new PermisoDenegado(usuario.tipo, "cancelar un pedido");
     }
 
     pedido.actualizarEstado(estado, usuario, motivo);
+
     await this.pedidoRepository.actualizar(pedido);
-    // notificar al vendedor si se cancelo
-    if(estado === EstadoPedido.CANCELADO){
-      await this.notificacionService.notificarVendedorPedidoCancelado(pedido);
-    }
-    // notificar al comprado si se envio
-    else if(estado === EstadoPedido.ENVIADO){
-      await this.notificacionService.notificarCompradorPedidoEnviado(pedido);
-    }
+    await this.notificacionService.notificarSegunEstado(pedido, estado);
 
     return pedido;
+  }
+
+  async eliminar(id) {
+    const pedidoEliminado = await this.pedidoRepository.eliminar(id);
+
+    if (!pedidoEliminado) {
+      throw new RecursoNoExistente("Pedido", id);
+    }
+
+    return pedidoEliminado;
   }
 }

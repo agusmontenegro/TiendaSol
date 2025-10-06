@@ -1,5 +1,6 @@
 import { Notificacion } from "./notificacion.js"
 import { CampoRequerido } from "../../../errors/campoRequerido.js";
+import { EstadoPedido } from "../pedido/estadoPedido.js"
 
 export class FactoryNotificacion {
     constructor(locale, locales) {
@@ -40,12 +41,26 @@ export class FactoryNotificacion {
     }
 
     crearSegunPedido(pedido) {
+
         if (!pedido)
-            throw new CampoRequerido("pedido");
+            throw new CampoRequerido("Pedido");
+
+        const estado = pedido.estado;
+        const mensaje = this.crearSegunEstadoPedido(estado);
+
+        let usuarioDestino;
+        if ([EstadoPedido.PENDIENTE, EstadoPedido.CANCELADO].includes(estado)) {
+            console.log(pedido.items[0])
+            console.log(pedido.items[0].producto)
+            console.log(pedido.items[0].producto.vendedor)
+            usuarioDestino = pedido.items[0].producto.vendedor;
+        } else {
+            usuarioDestino = pedido.comprador;
+        }
 
         return new Notificacion({
-            usuarioDestino: pedido.comprador,
-            mensaje: this.crearSegunEstadoPedido(pedido.estado),
+            usuarioDestino,
+            mensaje,
             fechaAlta: new Date().toISOString()
         });
     }
@@ -78,5 +93,17 @@ export class FactoryNotificacion {
             mensaje,
             fechaAlta: new Date()
         });
+    }
+
+    crearPedidoConfirmadoParaComprador(pedido) {
+        return this.crearSegunPedido(pedido);
+    }
+
+    crearPedidoEnviadoParaComprador(pedido) {
+        return this.crearSegunPedido(pedido);
+    }
+
+    crearPedidoCanceladoParaVendedor(pedido) {
+        return this.crearSegunPedido(pedido);
     }
 }
