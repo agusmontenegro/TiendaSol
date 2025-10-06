@@ -3,11 +3,13 @@ import { FormatoInvalido } from "../errors/formatoInvalido.js";
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Notificacion } from "../models/entities/notificacion/notificacion.js";
+import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 
 export class NotificacionService {
 
-  constructor(notificacionRepository) {
-    this.notificacionRepository = notificacionRepository
+  constructor(factoryNotificacion, notificacionRepository) {
+    this.factoryNotificacion = factoryNotificacion;
+    this.notificacionRepository = notificacionRepository;
   }
 
   async obtenerPorUsuario(usuarioId, page, limit, leidas) {
@@ -44,7 +46,7 @@ export class NotificacionService {
 
   async marcarComoLeida(notificacionId) {
 
-    if (!isValidObjectId(usuarioId))
+    if (!isValidObjectId(notificacionId))
       throw new FormatoInvalido(notificacionId)
 
     const notificacion = await this.notificacionRepository.buscarPorId(notificacionId);
@@ -59,19 +61,40 @@ export class NotificacionService {
     return notificacionLeida;
   }
 
-  async notificarVendedorPedidoCreado(pedido) {
-
-    const vendedor = pedido.items[0].getProducto().getVendedor();
-
-    const nuevaNotificacion = {
-      usuarioDestino: vendedor,
-      mensaje: "Se ha creado un nuevo pedido"
+  async notificarSegunEstado(pedido, estado) {
+    const acciones = {
+      [EstadoPedido.PENDIENTE]: () => this.notificarPedidoCreadoAlVendedor(pedido),
+      [EstadoPedido.CONFIRMADO]: () => this.notificarPedidoConfirmadoAlComprador(pedido),
+      [EstadoPedido.ENVIADO]: () => this.notificarPedidoEnviadoAlComprador(pedido),
+      [EstadoPedido.CANCELADO]: () => this.notificarPedidoCanceladoAlVendedor(pedido)
     };
 
-    this.crear(nuevaNotificacion);
+    if (acciones[estado]) {
+      await acciones[estado]();
+    }
   }
 
-  async crear(nuevaNotificacionJSON) {
+  async notificarPedidoCreadoAlVendedor(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoCreadoParaVendedor(pedido);
+    await this.guardarNotificacion(notificacion)
+  }
+
+  async notificarPedidoConfirmadoAlComprador(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoConfirmadoParaComprador(pedido);
+    await this.guardarNotificacion(notificacion);
+  }
+
+  async notificarPedidoEnviadoAlComprador(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoEnviadoParaComprador(pedido);
+    await this.guardarNotificacion(notificacion);
+  }
+
+  async notificarPedidoCanceladoAlVendedor(pedido) {
+    const notificacion = this.factoryNotificacion.crearPedidoCanceladoParaVendedor(pedido);
+    await this.guardarNotificacion(notificacion);
+  }
+
+  async guardarNotificacion(nuevaNotificacionJSON) {
     const nuevaNotificacion = new Notificacion({
       usuarioDestino: nuevaNotificacionJSON.usuarioDestino,
       mensaje: nuevaNotificacionJSON.mensaje
@@ -79,5 +102,24 @@ export class NotificacionService {
 
     const notificacionGuardada = await this.notificacionRepository.crear(nuevaNotificacion);
     return notificacionGuardada;
+  }
+
+  async buscarPorId(id) {
+    const notificacion = await this.notificacionRepository.buscarPorId(id);
+
+    if (!notificacion)
+      throw new RecursoNoExistente("Notificacion", id);
+
+    return notificacion;
+  }
+
+  async eliminar(id) {
+    const notificacionEliminada = await this.notificacionRepository.eliminar(id);
+
+    if (!notificacionEliminada) {
+      throw new RecursoNoExistente("Notificacion", id);
+    }
+
+    return notificacionEliminada;
   }
 }

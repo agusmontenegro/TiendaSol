@@ -59,4 +59,11 @@ export class ProductoController {
       next(err);
     }
   }
+    async buscarTodos(req, res) {
+        const { page = 1, limit = 10 } = req.query;
+        const filtros = req.query;
+
+        const productosPaginados = await this.productoService.buscarTodos(page, limit, filtros);
+        res.status(200).json(productosPaginados);
+    }
 }

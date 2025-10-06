@@ -1,7 +1,11 @@
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { CampoRequerido } from "../errors/campoRequerido.js";
 import { Pedido } from "../models/entities/pedido/pedido.js";
+import { EstadoPedido } from "../models/entities/pedido/estadoPedido.js";
 import { ItemPedido } from "../models/entities/pedido/itemPedido.js";
+import { PermisoDenegado } from "../errors/permisoDenegado.js";
+import { CampoInconsistente } from "../errors/campoInconsistente.js";
+import { TipoUsuario } from "../models/entities/usuario/tipoUsuario.js";
 
 export class PedidoService {
 
@@ -37,37 +41,23 @@ export class PedidoService {
     };
   }
 
+  //Crea un pedido PENDIENTE notificando al vendedor y actualizando stock de items
   async crear(nuevoPedidoJSON) {
 
     const comprador = await this.usuarioService.buscarPorId(nuevoPedidoJSON.compradorId);
-
-    //Verifico que cada uno de los items existan    
-    const itemsInexistentes = [];
-
-    if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
-      throw new CampoRequerido("items")
-
-    for (const item of nuevoPedidoJSON.items) {
-      try {
-        await this.productoService.buscarPorId(item.productoId);
-      }
-      catch (error) {
-        if (error instanceof RecursoNoExistente)
-          itemsInexistentes.push(item);
-        else
-          throw error;
-      }
-    }
-
-    if (itemsInexistentes.length > 0) {
-      throw new Error(`Los siguientes productos no tienen stock suficiente: ${itemsInexistentes.map(i => i.productoId).join(", ")}`);
-    }
 
     const pedido = new Pedido({
       comprador,
       direccionEntrega: nuevoPedidoJSON.direccionEntrega,
       moneda: nuevoPedidoJSON.moneda
     });
+
+    //Verifico que cada uno de los items existan  y si existen los agrego 
+    if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
+      throw new CampoRequerido("items")
+
+    if (!pedido.tieneMismaMoneda())
+      throw new CampoInconsistente("moneda", "todos los productos deben tener la misma moneda");
 
     for (const itemData of nuevoPedidoJSON.items) {
       const producto = await this.productoService.buscarPorId(itemData.productoId);
@@ -83,28 +73,10 @@ export class PedidoService {
 
     pedido.calcularTotal();
 
-    if (!pedido.validarStock()) {
-      throw new Error("Uno o más productos no tienen stock suficiente");
-    }
-
-    //Bajo stock
-    for (const item of pedido.items) {
-      const producto = item.getProducto();
-      producto.reducirStock(item.getCantidad());
-
-      await this.productoService.actualizarStock(item);
-    }
-
-    if (!pedido.tieneVendedorUnico())
-      throw new Error("Todos los productos deben pertenecer al mismo vendedor");
-
-    if (!pedido.tieneMismaMoneda())
-      throw new Error("Todos los productos deben tener la misma moneda");
-
+    await this.productoService.actualizarStock(pedido)
+    pedido.actualizarEstado(EstadoPedido.PENDIENTE, comprador, "pedido creado");
     const pedidoCreado = await this.pedidoRepository.crear(pedido);
-
-    //Este metodo devuelve una notificacion pero decido no usarlo ahora
-    await this.notificacionService.notificarVendedorPedidoCreado(pedido);
+    await this.notificacionService.notificarSegunEstado(pedido, pedidoCreado.estado);
 
     return pedidoCreado;
   }
@@ -118,4 +90,60 @@ export class PedidoService {
     return pedido;
   }
 
+  async buscarPorUsuario(usuario) {
+    return await this.pedidoRepository.buscarPorUsuario(usuario);
+  }
+
+  async actualizarEstado(pedidoId, solicitudDeActualizacion) {
+    const { estado, usuarioId, motivo } = solicitudDeActualizacion;
+
+    const pedido = await this.pedidoRepository.buscarPorId(pedidoId);
+    const usuario = await this.usuarioService.buscarPorId(usuarioId);
+
+    if (!pedido) {
+      throw new RecursoNoExistente("Pedido", pedidoId);
+    }
+
+    if (!usuario) {
+      throw new RecursoNoExistente("Usuario", usuarioId);
+    }
+
+    // chequear que
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.CONFIRMADO) {
+      throw new PermisoDenegado(usuario.tipo, "confirmar un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.EN_PREPARACION) {
+      throw new PermisoDenegado(usuario.tipo, "preparar un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.ENVIADO) {
+      throw new PermisoDenegado(usuario.tipo, "marcar como enviado un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.COMPRADOR && estado == EstadoPedido.ENTREGADO) {
+      throw new PermisoDenegado(usuario.tipo, "marcar como entregado un pedido");
+    }
+
+    if (usuario.tipo === TipoUsuario.VENDEDOR && estado == EstadoPedido.CANCELADO) {
+      throw new PermisoDenegado(usuario.tipo, "cancelar un pedido");
+    }
+
+    pedido.actualizarEstado(estado, usuario, motivo);
+
+    await this.pedidoRepository.actualizar(pedido);
+    await this.notificacionService.notificarSegunEstado(pedido, estado);
+
+    return pedido;
+  }
+
+  async eliminar(id) {
+    const pedidoEliminado = await this.pedidoRepository.eliminar(id);
+
+    if (!pedidoEliminado) {
+      throw new RecursoNoExistente("Pedido", id);
+    }
+
+    return pedidoEliminado;
+  }
 }

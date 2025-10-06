@@ -1,9 +1,13 @@
-import { PedidoModel } from "../schemas/pedidoSchema.js";
+import { PedidoModel } from "../schemas/PedidoSchema.js";
 
 export class PedidoRepository {
-    async buscarPorId(id) {
-        const documento = await PedidoModel.findById(id);
-        return documento;
+
+    async buscarPorId(pedidoId) {
+        return await PedidoModel.findById(pedidoId)
+            .populate({
+                path: 'items.producto',
+                populate: { path: 'vendedor' }
+            });
     }
 
     async buscarTodos(filtros) {
@@ -42,13 +46,27 @@ export class PedidoRepository {
     }
 
     async crear(pedido) {
-        const nuevoDocumento = await PedidoModel.create(pedido);
-        return nuevoDocumento
+        const nuevoPedido = await PedidoModel.create(pedido);
+        return nuevoPedido
     }
 
     async eliminar(id) {
-        const productoEliminado = await PedidoModel.findByIdAndDelete(id)
-        return productoEliminado;
+        const pedidoEliminado = await PedidoModel.findByIdAndDelete(id)
+        return pedidoEliminado;
+    }
+
+    async actualizar(pedido) {
+        return await PedidoModel.findOneAndUpdate(
+            { _id: pedido.id },
+            {
+                estado: pedido.estado,
+                historialEstados: pedido.historialEstados
+            },
+            {
+                new: true,
+                runValidators: true,
+                upsert: false
+            });
     }
 
 }

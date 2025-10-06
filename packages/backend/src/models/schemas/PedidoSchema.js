@@ -1,23 +1,117 @@
 import mongoose from "mongoose";
 import { Moneda } from "../entities/Moneda.js";
-import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
 import { EstadoPedido } from "../entities/pedido/estadoPedido.js";
-import { itemPedidoSchema } from "./itemPedidoSchema.js";
 import { Pedido } from "../entities/pedido/pedido.js";
-import { usuarioSchema } from "./usuarioSchema.js";
-import { direccionEntregaSchema } from "./direccionEntregaSchema.js";
+import { DireccionEntrega } from "../entities/pedido/direccionEntrega.js";
+import { CambioEstadoPedido } from "../entities/pedido/cambioEstadoPedido.js";
+import { ItemPedido } from "../entities/pedido/itemPedido.js";
 
-const pedidoSchema = new mongoose.Schema({
-  comprador: {
-    type: usuarioSchema,
+export const itemPedidoSchema = new mongoose.Schema(
+  {
+    producto: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Producto",
+      required: true,
+    },
+    cantidad: {
+      type: Number,
+      default: 0,
+    },
+    precioUnitario: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    _id: false, // no lo necesitamos ya que es un subdocumento
+  }
+);
+
+itemPedidoSchema.loadClass(ItemPedido);
+
+export const direccionEntregaSchema = new mongoose.Schema(
+  {
+    calle: {
+      type: String,
+      required: true,
+    },
+    altura: {
+      type: String,
+      required: true,
+    },
+    piso: {
+      type: String,
+      required: false,
+    },
+    departamento: {
+      type: String,
+      required: false,
+    },
+    codigoPostal: {
+      type: String,
+      required: true,
+    },
+    ciudad: {
+      type: String,
+      required: true,
+    },
+    provincia: {
+      type: String,
+      required: true,
+    },
+    pais: {
+      type: String,
+      required: true,
+    },
+    lat: {
+      type: String,
+      required: false,
+    },
+    lon: {
+      type: String,
+      required: false,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
+direccionEntregaSchema.loadClass(DireccionEntrega);
+
+export const cambioEstadoPedidoSchema = new mongoose.Schema({
+  fecha: {
+    type: Date,
     required: true,
   },
-  items: [
-    {
-      type: itemPedidoSchema,
-      default: [],
-    },
-  ],
+  estadoPedido: {
+    type: String,
+    required: true,
+    enum: Object.values(EstadoPedido),
+  },
+  usuario: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Usuario",
+    required: true,
+  },
+  motivo: {
+    type: String,
+    required: true,
+  },
+});
+
+cambioEstadoPedidoSchema.loadClass(CambioEstadoPedido);
+
+export const pedidoSchema = new mongoose.Schema({
+  comprador: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Usuario",
+    required: true,
+  },
+  items: {
+    type: [itemPedidoSchema],
+    default: [],
+  },
   total: {
     type: Number,
     default: 0,
@@ -40,23 +134,20 @@ const pedidoSchema = new mongoose.Schema({
     type: Date,
     default: Date.now(),
   },
-  historialEstados: [
-    {
-      type: String,
-      default: [],
-      enum: Object.values(EstadoPedido),
-    },
-  ],
+  historialEstados: {
+    type: [cambioEstadoPedidoSchema],
+    default: [],
+  },
 });
 
 pedidoSchema.statics.findByEstado = function (estado) {
-  return this.find({ estado })
-}
+  return this.find({ estado });
+};
 
 pedidoSchema.statics.findByComprador = function (compradorId) {
-  return this.find({ 'comprador._id': compradorId })
-}
+  return this.find({ comprador: compradorId });
+};
 
-pedidoSchema.loadClass(Pedido)
+pedidoSchema.loadClass(Pedido);
 
 export const PedidoModel = mongoose.model("Pedido", pedidoSchema);

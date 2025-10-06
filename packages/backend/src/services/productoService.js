@@ -1,4 +1,5 @@
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
+import { StockInsuficiente } from "../errors/stockInsuficiente.js";
 import { Producto } from "../models/entities/producto/producto.js";
 
 export class ProductoService {
@@ -40,8 +41,37 @@ export class ProductoService {
         return producto;
     }
 
-    async actualizarStock(producto) {
-        await this.productoRepository.actualizarStock(producto);
+    async actualizarStock(pedido) {
+        if (!pedido.validarStock()) {
+            throw new StockInsuficiente();
+        }
+        for (const item of pedido.items) {
+            const producto = item.getProducto();
+            producto.reducirStock(item.getCantidad());
+            await this.productoRepository.actualizarStock(producto);
+        }
+    }
+
+    async buscarTodos(page, limit, filtros) {
+        const numeroPagina = Math.max(Number(page), 1);
+        const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100);
+
+        const productos = await this.productoRepository.buscarPorPagina(
+            numeroPagina,
+            elementosXPagina,
+            filtros
+        );
+
+        const total = await this.productoRepository.contarTodos();
+        const totalPaginas = Math.ceil(total / elementosXPagina);
+
+        return {
+            pagina: numeroPagina,
+            perPage: elementosXPagina,
+            total: total,
+            totalPaginas: totalPaginas,
+            data: productos,
+        };
     }
 
     async listarPorVendedor(params = {}) {

@@ -7,6 +7,14 @@ const pathCategoria = "/categorias";
 export default function categoriaRoutes(getController) {
     const router = express.Router();
 
+    router.get(pathCategoria + "/", async (req, res, next) => {
+        try {
+            await getController(CategoriaController).buscarTodos(req, res);
+        } catch (err) {
+            next(err)
+        }
+    });
+
     router.get(pathCategoria + "/:categoriaId", async (req, res, next) => {
         try {
             await getController(CategoriaController).buscarPorId(req, res);

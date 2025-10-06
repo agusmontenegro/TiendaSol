@@ -1,8 +1,9 @@
 import { EstadoPedido } from "./estadoPedido.js"
-import { CambioEstadoPedido } from "./cambioEstadoPedido.js"
 import { TransicionesDeEstado } from "./estadoPedido.js";
 import { esEstadoValido } from "../../../utils/helpers.js";
 import { CampoRequerido } from "../../../errors/campoRequerido.js"
+import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
+import { TransicionInvalida } from "../../../errors/transicionInvalida.js";
 
 export class Pedido {
     constructor(pedidoData) {
@@ -20,7 +21,6 @@ export class Pedido {
         this.total = 0
         this.moneda = pedidoData.moneda
         this.direccionEntrega = pedidoData.direccionEntrega
-        this.estado = EstadoPedido.PENDIENTE
         this.fechaDeCreacion = new Date()
         this.historialEstados = []
     }
@@ -30,22 +30,24 @@ export class Pedido {
     }
 
     actualizarEstado(nuevoEstado, quien, motivo) {
-        if (!nuevoEstado) {
-            throw new Error("Para realizar cambios de estado el nuevo estado no debe ser nulo")
-        }
-
-        if (!esEstadoValido(nuevoEstado)) {
-            throw new Error(`El nuevo estado es inválido: ${nuevoEstado}`);
+        if (!esEstadoValido(nuevoEstado) || !nuevoEstado) {
+            throw new FormatoInvalido("estado");
         }
 
         if (!TransicionesDeEstado.puedeTransicionar(this.estado, nuevoEstado)) {
-            throw new Error(`Transición inválida: no se puede pasar de ${this.estado} a ${nuevoEstado}`);
+            throw new TransicionInvalida(this.estado, nuevoEstado);
         }
 
-        const cambioEstado = new CambioEstadoPedido({ estado: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
         this.estado = nuevoEstado;
-        this.agregarAlHistorialDeEstados(cambioEstado);
+
+        this.agregarAlHistorialDeEstados({
+            estadoPedido: nuevoEstado,
+            usuario: quien._id,
+            motivo: motivo,
+            fecha: new Date()
+        });
     }
+
 
     // uso los metodos get porque por mas que sean publicos los atributos
     // trato de mantener las reglas del OOP
@@ -83,6 +85,15 @@ export class Pedido {
 
         const moneda = this.items[0].getProducto().getMoneda();
         return this.items.every(item => item.getProducto().getMoneda() === moneda);
+    }
+
+    getDetalleProductos() {
+        return this.items.map(item => item.getDetalle()).join("\n");
+    }
+
+    getDireccion() {
+        const dir = this.direccionEntrega;
+        return `${dir.calle} ${dir.altura}, ${dir.ciudad}, ${dir.provincia}, ${dir.pais}`;
     }
 
     getComprador() {

@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
-import { usuarioSchema } from "./usuarioSchema.js";
 import { Notificacion } from "../entities/notificacion/notificacion.js";
 
 export const notificacionSchema = new mongoose.Schema({
-  usuarioDestino: usuarioSchema,
+  usuarioDestino: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Usuario",
+    required: true,
+  },
   mensaje: {
     type: String,
     required: false,
@@ -19,13 +22,16 @@ export const notificacionSchema = new mongoose.Schema({
 });
 
 notificacionSchema.statics.findByUsuarioDestino = function (usuarioId) {
-  return this.find({ 'usuarioDestino._id': usuarioId })
-}
+  return this.find({ usuarioDestino: usuarioId });
+};
 
 notificacionSchema.statics.findLeidas = function () {
-  return this.find({ leida: true })
-}
+  return this.find({ leida: true });
+};
 
-notificacionSchema.loadClass(Notificacion)
+notificacionSchema.loadClass(Notificacion);
 
-export const NotificacionModel = mongoose.model("Notificacion", notificacionSchema);
+export const NotificacionModel = mongoose.model(
+  "Notificacion",
+  notificacionSchema
+);

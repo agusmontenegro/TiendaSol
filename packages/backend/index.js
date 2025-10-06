@@ -7,9 +7,11 @@ import routes from "./src/routes/routes.js"
 
 import { HealthController } from "./src/controllers/healthController.js"
 
+import { cargarLocales } from "./src/locales/index.js";
 import { NotificacionController } from "./src/controllers/notificacionController.js"
 import { NotificacionService } from "./src/services/notificacionService.js"
 import { NotificacionRepository } from "./src/models/repositories/notificacionRepository.js"
+import { FactoryNotificacion } from "./src/models/entities/notificacion/factoryNotificacion.js"
 
 import { UsuarioController } from "./src/controllers/usuarioController.js"
 import { UsuarioService } from "./src/services/usuarioService.js"
@@ -43,8 +45,10 @@ const healthController = new HealthController()
 server.setController(HealthController, healthController)
 
 //Notificacion
+const locales = await cargarLocales();
 const notificacionRepository = new NotificacionRepository()
-const notificacionService = new NotificacionService(notificacionRepository)
+const notificacionFactory = new FactoryNotificacion("en", locales)
+const notificacionService = new NotificacionService(notificacionFactory, notificacionRepository)
 const notificacionController = new NotificacionController(notificacionService)
 server.setController(NotificacionController, notificacionController)
 
