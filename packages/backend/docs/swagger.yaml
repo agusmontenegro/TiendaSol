@@ -311,7 +311,7 @@ paths:
           $ref: '#/components/responses/NotFound'
 
   /notificaciones/{notificacionId}:
-    patch:
+    post:
       tags: [Notificaciones]
       summary: Marcar notificación como leída
       parameters:
