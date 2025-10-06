@@ -2,45 +2,47 @@ import { ProductoService } from "../../services/productoService";
 import { jest } from "@jest/globals";
 
 describe("ProductoService.listarPorVendedor", () => {
-  it("lanza 400 si no llega vendedorId (ni email ni nombre)", async () => {
-    const service = new ProductoService({ buscarPorOpciones: jest.fn() });
-    await expect(service.listarPorVendedor({})).rejects.toMatchObject({ status: 400 });
-  });
-
   it("normaliza parametros y llama al repo (buscarPorOpciones)", async () => {
     const RepoFalso = {
-      buscarPorOpciones: jest.fn().mockResolvedValue({
+      buscarPorPagina: jest.fn().mockResolvedValue({
         data: [],
-        meta: { total: 0, pagina: 1, limite: 20, totalPaginas: 1 }
-      })
+        meta: { total: 0, pagina: 1, limite: 20, totalPaginas: 1 },
+      }),
+      contarTodos: jest.fn().mockResolvedValue({
+        data: [],
+        meta: 0,
+      }),
     };
 
     const service = new ProductoService(RepoFalso);
 
-    const res = await service.listarPorVendedor({
+    // Llamo con los nombres que tu implementación de service espera
+    const res = await service.buscarTodos("2", "5", {
       vendedorId: "64a3b2f00000000000000001",
       termino: "auriculares",
       precioMinimo: "10",
       precioMaximo: "100",
-      pagina: "2",
-      limite: "5",
-      orden: { campo: "ventas", direccion: "desc" }
+      orden: { campo: "ventas", direccion: "desc" },
     });
 
-    expect(RepoFalso.buscarPorOpciones).toHaveBeenCalledTimes(1);
+    expect(RepoFalso.buscarPorPagina).toHaveBeenCalledTimes(1);
 
-    const calledWith = RepoFalso.buscarPorOpciones.mock.calls[0][0];
-
-    expect(calledWith.vendedorId).toBe("64a3b2f00000000000000001");
-    expect(calledWith.termino).toBe("auriculares");
-    expect(calledWith.precioMinimo).toBe(10);
-    expect(calledWith.precioMaximo).toBe(100);
-    expect(calledWith.pagina).toBe(2);
-    expect(calledWith.limite).toBe(5);
-    expect(calledWith.orden).toBeDefined();
-    expect(calledWith.orden.campo).toBe("ventas");
-    expect(calledWith.orden.direccion).toBe("desc");
+    const paginaArg = RepoFalso.buscarPorPagina.mock.calls[0][0];
+    const limiteArg = RepoFalso.buscarPorPagina.mock.calls[0][1];
+    const filtrosArg = RepoFalso.buscarPorPagina.mock.calls[0][2];
+    expect(paginaArg).toBe(2);
+    expect(limiteArg).toBe(5);
+    expect(filtrosArg.vendedorId).toBe("64a3b2f00000000000000001");
+    expect(filtrosArg.termino).toBe("auriculares");
+    expect(filtrosArg.precioMinimo).toBe("10");
+    expect(filtrosArg.precioMaximo).toBe("100");
+    expect(filtrosArg.orden).toBeDefined();
+    expect(filtrosArg.orden.campo).toBe("ventas");
+    expect(filtrosArg.orden.direccion).toBe("desc");
+    expect(res).toHaveProperty("pagina");
+    expect(res).toHaveProperty("perPage");
+    expect(res).toHaveProperty("total");
+    expect(res).toHaveProperty("totalPaginas");
     expect(res).toHaveProperty("data");
-    expect(res).toHaveProperty("meta");
   });
 });

@@ -44,8 +44,22 @@ export const productoSchema = new mongoose.Schema({
   },
 });
 
+productoSchema.statics.findByText = function (texto) {
+  return this.find({
+    $or: [{ titulo: texto }, { descripcion: texto }],
+  });
+};
 productoSchema.statics.findActivos = function () {
   return this.find({ activo: true });
+};
+productoSchema.statics.findPrecioMin = function (min) {
+  return this.find({ precio: { $gte: min } });
+};
+productoSchema.statics.findPrecioMax = function (max) {
+  return this.find({ precio: { $lte: max } });
+};
+productoSchema.statics.findRangoPrecio = function (min, max) {
+  return this.findPrecioMax(max).findPrecioMin(min);
 };
 productoSchema.statics.findConStock = function () {
   return this.find().gt("stock", 0);
