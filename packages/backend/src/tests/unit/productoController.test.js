@@ -1,6 +1,7 @@
 import express from "express";
 import request from "supertest";
 
+// Mocketeo el servicio (la factory del mock se mantiene tal como en tu archivo original)
 jest.mock("../../services/productoService.js", () => {
   return {
     ProductoService: jest.fn().mockImplementation(() => ({
@@ -14,6 +15,7 @@ jest.mock("../../services/productoService.js", () => {
   };
 });
 
+import { ProductoService } from "../../services/productoService.js";
 import productoRoutesFactory from "../../routes/productoRoutes.js";
 
 describe("ProductoController routes", () => {
@@ -21,8 +23,15 @@ describe("ProductoController routes", () => {
   beforeAll(() => {
     app = express();
     app.use(express.json());
-    const getController = (ControllerClass) => new ControllerClass();
+
+    // La factory de rutas recibe una función getController(ControllerClass)
+    // que debe devolver una instancia del Controller. Como tu Controller
+    // ahora necesita el productoService inyectado, se lo proveemos aquí.
+    const getController = (ControllerClass) => new ControllerClass(new ProductoService());
+
     app.use(productoRoutesFactory(getController));
+
+    // handler de errores para que el test reciba el status/message en JSON
     app.use((err, req, res, next) => {
       res.status(err.status || 500).json({ error: err.message });
     });
@@ -36,4 +45,4 @@ describe("ProductoController routes", () => {
     expect(res.body).toHaveProperty("meta");
     expect(Array.isArray(res.body.data)).toBe(true);
   });
-}); 
+});

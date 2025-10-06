@@ -52,8 +52,8 @@ export class ProductoRepository {
 
   async buscarPorOpciones(opciones = {}) {
     const {
-      vendedorId, // identificador del vendedor (en español)
-      termino, // término de búsqueda: nombre/título, categoría, descripción
+      vendedorId,
+      termino,
       precioMinimo,
       precioMaximo,
       pagina = 1,
@@ -61,7 +61,6 @@ export class ProductoRepository {
       orden = { campo: "precio", direccion: "asc" },
     } = opciones;
 
-    // Normalización de números: página y límite
     const numeroPagina = Math.max(Number(pagina) || 1, 1);
     const elementosPorPagina = Math.min(Math.max(Number(limite) || 20, 1), 200);
 
@@ -84,18 +83,18 @@ export class ProductoRepository {
       ];
     }
 
-    // --- BÚSQUEDA POR TÉRMINO (titulo/nombre, descripción, categorias.nombre) ---
+    // --- TERMINO (busqueda por texto en varios campos) ---
     if (termino) {
-      const terminoSeguro = escaparRegex(termino.trim());
+      const terminoSeguro = escaparRegex(String(termino).trim());
       const expresionRegularTermino = new RegExp(terminoSeguro, "i");
 
       if (consulta.$or) {
-        // Ya existe un $or por vendedor; combinamos vendedor OR con termino OR mediante $and
         const clausulasVendedor = consulta.$or;
         delete consulta.$or;
         consulta.$and = [
           { $or: clausulasVendedor },
-          { $or: [
+          {
+            $or: [
               { titulo: expresionRegularTermino },
               { descripcion: expresionRegularTermino },
               { "categorias.nombre": expresionRegularTermino }
@@ -130,7 +129,7 @@ export class ProductoRepository {
     if (orden && orden.campo) {
       const direccion = orden.direccion === "desc" ? -1 : 1;
       if (orden.campo === "precio") objetoOrden.precio = direccion;
-      else if (orden.campo === "ventas") objetoOrden.ventas = direccion;
+      else if (orden.campo === "ventas" || orden.campo === "mas_vendido") objetoOrden.ventas = direccion;
       else objetoOrden._id = 1;
     } else {
       objetoOrden._id = 1;

@@ -74,41 +74,36 @@ export class ProductoService {
         };
     }
 
-    async listarPorVendedor(params = {}) {
-    const {
-      vendedorId,
-      vendedorEmail,
-      vendedorNombre,
-      q,
-      minPrice,
-      maxPrice,
-      page = 1,
-      limit = 20,
-      sort = "precio",
-      order = "ascendente",
-    } = params;
+    async listarPorVendedor(opciones = {}) {
+        const {
+        vendedorId,
+        termino,
+        precioMinimo,
+        precioMaximo,
+        pagina = 1,
+        limite = 20,
+        orden = { campo: "precio", direccion: "asc" },
+        } = opciones;
 
-    // Preferimos vendedorId; si no, usamos email o nombre
-    const vendedroElegido = vendedorId || vendedorEmail || vendedorNombre;
-    if (!vendedroElegido) {
-      const err = new Error("vendedorId (o vendedorEmail/vendedorNombre) es requerido");
-      err.status = 400;
-      throw err;
+        if (!vendedorId) {
+        const err = new Error("vendedorId es requerido");
+        err.status = 400;
+        throw err;
+        }
+
+        const opcionesRepo = {
+        vendedorId,
+        termino: termino,
+        precioMinimo: precioMinimo !== undefined ? (Number.isNaN(Number(precioMinimo)) ? undefined : Number(precioMinimo)) : undefined,
+        precioMaximo: precioMaximo !== undefined ? (Number.isNaN(Number(precioMaximo)) ? undefined : Number(precioMaximo)) : undefined,
+        pagina: Number(pagina) || 1,
+        limite: Number(limite) || 20,
+        orden: {
+            campo: orden && orden.campo ? orden.campo : "precio",
+            direccion: orden && orden.direccion === "desc" ? "desc" : "asc"
+        }
+        };
+
+        return this.productoRepository.buscarPorOpciones(opcionesRepo);
     }
-
-    const opciones = {
-      vendedorId: vendedroElegido,
-      term: q,
-      minPrice: minPrice !== undefined ? (Number.isNaN(Number(minPrice)) ? undefined : Number(minPrice)) : undefined,
-      maxPrice: maxPrice !== undefined ? (Number.isNaN(Number(maxPrice)) ? undefined : Number(maxPrice)) : undefined,
-      page: Number(page) || 1,
-      limit: Number(limit) || 20,
-      sort: {
-        field: sort === "ventas" || sort === "mas_vendido" ? "ventas" : "precio",
-        order: order === "descendente" ? "descendente" : "ascendente"
-      }
-    };
-
-    return this.productoRepository.buscarPorOpciones(opciones);
-  }
 }

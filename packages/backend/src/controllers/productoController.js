@@ -39,26 +39,41 @@ export class ProductoController {
     }
 
     async listarPorVendedor(req, res, next) {
-    try {
-      const { vendedorId } = req.params;
-      const { q, minPrice, maxPrice, page, limit, sort, order } = req.query;
+        try {
+         const { vendedorId } = req.params;
+          if (!vendedorId) throw new CampoRequerido("vendedorId");
+          if (!isValidObjectId(vendedorId)) throw new FormatoInvalido("vendedorId");
 
-      const resultado = await this.productoService.listarPorVendedor({
-        vendedorId,
-        q,
-        minPrice,
-        maxPrice,
-        page,
-        limit,
-        sort,
-        order,
-      });
+        const {
+           q,
+           minPrice,
+           maxPrice,
+           page,
+          limit,
+          sort,
+         order
+        } = req.query;
 
-      res.status(200).json(resultado);
-    } catch (err) {
-      next(err);
+         const opciones = {
+            vendedorId,
+            termino: q,
+            precioMinimo: minPrice !== undefined ? (Number.isNaN(Number(minPrice)) ? undefined : Number(minPrice)) : undefined,
+            precioMaximo: maxPrice !== undefined ? (Number.isNaN(Number(maxPrice)) ? undefined : Number(maxPrice)) : undefined,
+            pagina: page !== undefined ? (Number.isNaN(Number(page)) ? 1 : Number(page)) : 1,
+            limite: limit !== undefined ? (Number.isNaN(Number(limit)) ? 20 : Number(limit)) : 20,
+            orden: {
+            campo: sort || "precio",
+            direccion: (order === "desc" || order === "descendente") ? "desc" : "asc"
+            }
+        };
+
+        const resultado = await this.productoService.listarPorVendedor(opciones);
+
+        res.status(200).json(resultado);
+        } catch (err) {
+        next(err);
+        }
     }
-  }
     async buscarTodos(req, res) {
         const { page = 1, limit = 10 } = req.query;
         const filtros = req.query;
