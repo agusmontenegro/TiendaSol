@@ -36,4 +36,4 @@ describe("ProductoController routes", () => {
     expect(res.body).toHaveProperty("meta");
     expect(Array.isArray(res.body.data)).toBe(true);
   });
-});
+}); 
