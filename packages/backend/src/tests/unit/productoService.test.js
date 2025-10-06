@@ -43,4 +43,4 @@ describe("ProductoService.listarPorVendedor", () => {
     expect(res).toHaveProperty("data");
     expect(res).toHaveProperty("meta");
   });
-});
+}); 
