@@ -3,7 +3,6 @@ import { jest } from "@jest/globals";
 
 describe("ProductoService.listarPorVendedor", () => {
   it("lanza 400 si no llega vendedorId (ni email ni nombre)", async () => {
-    // le paso un repo falso pero sin vendedorId en opciones
     const service = new ProductoService({ buscarPorOpciones: jest.fn() });
     await expect(service.listarPorVendedor({})).rejects.toMatchObject({ status: 400 });
   });
@@ -16,10 +15,8 @@ describe("ProductoService.listarPorVendedor", () => {
       })
     };
 
-    // Instancio el service pasando el repo falso
     const service = new ProductoService(RepoFalso);
 
-    // Llamo con los nombres que tu implementación de service espera
     const res = await service.listarPorVendedor({
       vendedorId: "64a3b2f00000000000000001",
       termino: "auriculares",
