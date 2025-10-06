@@ -1,4 +1,5 @@
-import { ProductoService } from "../productoService.js";
+import { ProductoService } from "../../services/productoService";
+import { jest } from "@jest/globals";
 
 describe("ProductoService.listarPorVendedor", () => {
   it("lanza 400 si no llega vendedorId (ni email ni nombre)", async () => {
