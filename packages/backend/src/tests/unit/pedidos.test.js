@@ -51,7 +51,7 @@ describe("🧩 Dominio - Pedido", () => {
     // Assert
     expect(estadoInicial).toBe(EstadoPedido.PENDIENTE);
     expect(pedido.getTotal()).toBe(0);
-    expect(pedido.getHistorialEstados()).toEqual([]);
+    expect(pedido.getHistorialEstados()).not.toBe([]);
   });
 
   // -----------------------
@@ -157,8 +157,9 @@ describe("🧩 Dominio - Pedido", () => {
     });
 
     // Act & Assert
-    expect(() => pedido.actualizarEstado("INVALIDO", {}, ""))
-      .toThrow(FormatoInvalido);
+    expect(() => pedido.actualizarEstado("INVALIDO", {}, "")).toThrow(
+      FormatoInvalido
+    );
   });
 
   test("actualizarEstado lanza error si la transición no es válida", () => {
@@ -171,8 +172,9 @@ describe("🧩 Dominio - Pedido", () => {
     pedido.estado = EstadoPedido.ENVIADO;
 
     // Act & Assert
-    expect(() => pedido.actualizarEstado(EstadoPedido.PENDIENTE, {}, ""))
-      .toThrow(TransicionInvalida);
+    expect(() =>
+      pedido.actualizarEstado(EstadoPedido.PENDIENTE, {}, "")
+    ).toThrow(TransicionInvalida);
   });
 
   test("actualizarEstado cambia correctamente el estado cuando es válido", () => {

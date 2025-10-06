@@ -74,7 +74,6 @@ export class PedidoService {
     pedido.calcularTotal();
 
     await this.productoService.actualizarStock(pedido)
-    pedido.actualizarEstado(EstadoPedido.PENDIENTE, comprador, "pedido creado");
     const pedidoCreado = await this.pedidoRepository.crear(pedido);
     await this.notificacionService.notificarSegunEstado(pedido, pedidoCreado.estado);
 

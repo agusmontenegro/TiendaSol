@@ -1,156 +1,167 @@
-import { EstadoPedido } from "./estadoPedido.js"
+import { EstadoPedido } from "./estadoPedido.js";
 import { TransicionesDeEstado } from "./estadoPedido.js";
 import { esEstadoValido } from "../../../utils/helpers.js";
-import { CampoRequerido } from "../../../errors/campoRequerido.js"
+import { CampoRequerido } from "../../../errors/campoRequerido.js";
 import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
 import { TransicionInvalida } from "../../../errors/transicionInvalida.js";
 
 export class Pedido {
-    constructor(pedidoData) {
-        //Se analizará si es necesario validar que inicialmente sea obligatorio el comprador
-        if (!pedidoData.comprador) {
-            throw new CampoRequerido("Comprador")
-        }
-
-        if (!pedidoData.direccionEntrega) {
-            throw new CampoRequerido("Dirección de entrega")
-        }
-
-        this.comprador = pedidoData.comprador
-        this.items = []
-        this.total = 0
-        this.moneda = pedidoData.moneda
-        this.direccionEntrega = pedidoData.direccionEntrega
-        this.fechaDeCreacion = new Date()
-        this.historialEstados = []
+  constructor(pedidoData) {
+    //Se analizará si es necesario validar que inicialmente sea obligatorio el comprador
+    if (!pedidoData.comprador) {
+      throw new CampoRequerido("Comprador");
     }
 
-    calcularTotal() {
-        this.total = this.items.reduce((total, item) => total += item.subTotal(), 0)
+    if (!pedidoData.direccionEntrega) {
+      throw new CampoRequerido("Dirección de entrega");
+    }
+    const now = new Date();
+    this.comprador = pedidoData.comprador;
+    this.items = [];
+    this.total = 0;
+    this.estado = EstadoPedido.PENDIENTE;
+    this.moneda = pedidoData.moneda;
+    this.direccionEntrega = pedidoData.direccionEntrega;
+    this.fechaDeCreacion = now;
+    this.historialEstados = [
+      {
+        estadoPedido: EstadoPedido.PENDIENTE,
+        usuario: this.comprador._id,
+        motivo: "Pedido Creado",
+        fecha: now,
+      },
+    ];
+  }
+
+  calcularTotal() {
+    this.total = this.items.reduce(
+      (total, item) => (total += item.subTotal()),
+      0
+    );
+  }
+
+  actualizarEstado(nuevoEstado, quien, motivo) {
+    if (!esEstadoValido(nuevoEstado) || !nuevoEstado) {
+      throw new FormatoInvalido("estado");
     }
 
-    actualizarEstado(nuevoEstado, quien, motivo) {
-        if (!esEstadoValido(nuevoEstado) || !nuevoEstado) {
-            throw new FormatoInvalido("estado");
-        }
-
-        if (!TransicionesDeEstado.puedeTransicionar(this.estado, nuevoEstado)) {
-            throw new TransicionInvalida(this.estado, nuevoEstado);
-        }
-
-        this.estado = nuevoEstado;
-
-        this.agregarAlHistorialDeEstados({
-            estadoPedido: nuevoEstado,
-            usuario: quien._id,
-            motivo: motivo,
-            fecha: new Date()
-        });
+    if (!TransicionesDeEstado.puedeTransicionar(this.estado, nuevoEstado)) {
+      throw new TransicionInvalida(this.estado, nuevoEstado);
     }
 
+    this.estado = nuevoEstado;
 
-    // uso los metodos get porque por mas que sean publicos los atributos
-    // trato de mantener las reglas del OOP
-    validarStock() {
-        return this.items.every(item => item.getProducto().estaDisponible(item.getCantidad()))
-    }
+    this.agregarAlHistorialDeEstados({
+      estadoPedido: nuevoEstado,
+      usuario: quien._id,
+      motivo: motivo,
+      fecha: new Date(),
+    });
+  }
 
-    agregarItem(item) {
-        this.items.push(item)
-    }
+  // uso los metodos get porque por mas que sean publicos los atributos
+  // trato de mantener las reglas del OOP
+  validarStock() {
+    return this.items.every((item) =>
+      item.getProducto().estaDisponible(item.getCantidad())
+    );
+  }
 
-    quitarItem(item) {
-        this.items = this.items.filter(i => i !== item);
-    }
+  agregarItem(item) {
+    this.items.push(item);
+  }
 
-    agregarAlHistorialDeEstados(estado) {
-        this.historialEstados.push(estado)
-    }
+  quitarItem(item) {
+    this.items = this.items.filter((i) => i !== item);
+  }
 
-    quitarDelHistorialDeEstados(estado) {
-        this.historialEstados = this.historialEstados.filter(e => e !== estado);
-    }
+  agregarAlHistorialDeEstados(estado) {
+    this.historialEstados.push(estado);
+  }
 
-    tieneVendedorUnico() {
-        if (this.items.length === 0)
-            return true;
+  quitarDelHistorialDeEstados(estado) {
+    this.historialEstados = this.historialEstados.filter((e) => e !== estado);
+  }
 
-        const vendedorUnico = this.items[0].getProducto().getVendedor();
-        return this.items.every(item => item.getProducto().getVendedor() === vendedorUnico);
-    }
+  tieneVendedorUnico() {
+    if (this.items.length === 0) return true;
 
-    tieneMismaMoneda() {
-        if (this.items.length === 0)
-            return true;
+    const vendedorUnico = this.items[0].getProducto().getVendedor();
+    return this.items.every(
+      (item) => item.getProducto().getVendedor() === vendedorUnico
+    );
+  }
 
-        const moneda = this.items[0].getProducto().getMoneda();
-        return this.items.every(item => item.getProducto().getMoneda() === moneda);
-    }
+  tieneMismaMoneda() {
+    if (this.items.length === 0) return true;
 
-    getDetalleProductos() {
-        return this.items.map(item => item.getDetalle()).join("\n");
-    }
+    const moneda = this.items[0].getProducto().getMoneda();
+    return this.items.every(
+      (item) => item.getProducto().getMoneda() === moneda
+    );
+  }
 
-    getDireccion() {
-        const dir = this.direccionEntrega;
-        return `${dir.calle} ${dir.altura}, ${dir.ciudad}, ${dir.provincia}, ${dir.pais}`;
-    }
+  getDetalleProductos() {
+    return this.items.map((item) => item.getDetalle()).join("\n");
+  }
 
-    getComprador() {
-        return this.comprador;
-    }
+  getDireccion() {
+    const dir = this.direccionEntrega;
+    return `${dir.calle} ${dir.altura}, ${dir.ciudad}, ${dir.provincia}, ${dir.pais}`;
+  }
 
-    getItems() {
-        return this.items;
-    }
+  getComprador() {
+    return this.comprador;
+  }
 
-    getTotal() {
-        return this.total;
-    }
+  getItems() {
+    return this.items;
+  }
 
-    getMoneda() {
-        return this.moneda;
-    }
+  getTotal() {
+    return this.total;
+  }
 
-    getDireccionEntrega() {
-        return this.direccionEntrega;
-    }
+  getMoneda() {
+    return this.moneda;
+  }
 
-    getEstado() {
-        return this.estado;
-    }
+  getDireccionEntrega() {
+    return this.direccionEntrega;
+  }
 
-    getFechaDeCreacion() {
-        return this.fechaDeCreacion;
-    }
+  getEstado() {
+    return this.estado;
+  }
 
-    getHistorialEstados() {
-        return this.historialEstados;
-    }
+  getFechaDeCreacion() {
+    return this.fechaDeCreacion;
+  }
 
-    setComprador(valor) {
-        if (!valor)
-            throw new CampoRequerido("Comprador");
-        this.comprador = valor;
-    }
+  getHistorialEstados() {
+    return this.historialEstados;
+  }
 
-    setMoneda(valor) {
-        this.moneda = valor;
-    }
+  setComprador(valor) {
+    if (!valor) throw new CampoRequerido("Comprador");
+    this.comprador = valor;
+  }
 
-    setDireccionEntrega(valor) {
-        if (!valor)
-            throw new CampoRequerido("Dirección de entrega");
-        this.direccionEntrega = valor;
-    }
+  setMoneda(valor) {
+    this.moneda = valor;
+  }
 
-    setEstado(valor) {
-        if (!esEstadoValido(valor))
-            throw new Error(`Estado inválido: ${valor}`);
-        this.estado = valor;
-    }
+  setDireccionEntrega(valor) {
+    if (!valor) throw new CampoRequerido("Dirección de entrega");
+    this.direccionEntrega = valor;
+  }
 
-    setFechaDeCreacion(valor) {
-        this.fechaDeCreacion = valor || new Date();
-    }
-}      
+  setEstado(valor) {
+    if (!esEstadoValido(valor)) throw new Error(`Estado inválido: ${valor}`);
+    this.estado = valor;
+  }
+
+  setFechaDeCreacion(valor) {
+    this.fechaDeCreacion = valor || new Date();
+  }
+}

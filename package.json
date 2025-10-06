@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "test:backend": "npm test --workspace=backend",
     "start:backend": "npm start --workspace=backend",
     "dev:backend": "npm run dev --workspace=backend",
     "start:frontend": "npm start --workspace=frontend",

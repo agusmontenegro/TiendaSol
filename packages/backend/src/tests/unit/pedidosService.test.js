@@ -4,7 +4,7 @@ import { EstadoPedido } from "../../models/entities/pedido/estadoPedido.js";
 import { CampoRequerido } from "../../errors/campoRequerido.js";
 import { PermisoDenegado } from "../../errors/permisoDenegado.js";
 import { RecursoNoExistente } from "../../errors/recursoNoExistente.js";
-import { jest } from '@jest/globals';
+import { jest } from "@jest/globals";
 
 // ---------------------------
 // Mocks comunes
@@ -25,6 +25,7 @@ const mockUsuarioService = {
 };
 
 const mockNotificacionService = {
+  notificarSegunEstado: jest.fn(),
   notificarVendedorPedidoCreado: jest.fn(),
   notificarVendedorPedidoCancelado: jest.fn(),
   notificarCompradorPedidoEnviado: jest.fn(),
@@ -87,7 +88,9 @@ describe("🧩 PedidoService", () => {
     mockUsuarioService.buscarPorId.mockResolvedValue({ id: "u1" });
 
     // Act & Assert
-    await expect(pedidoService.crear(nuevoPedido)).rejects.toThrow(CampoRequerido);
+    await expect(pedidoService.crear(nuevoPedido)).rejects.toThrow(
+      CampoRequerido
+    );
   });
 
   test("crear genera pedido correctamente y notifica al vendedor", async () => {
@@ -113,7 +116,7 @@ describe("🧩 PedidoService", () => {
     expect(resultado.id).toBe("pedido1");
     expect(mockProductoService.buscarPorId).toHaveBeenCalledWith("p1");
     expect(mockProductoService.actualizarStock).toHaveBeenCalled();
-    expect(mockNotificacionService.notificarVendedorPedidoCreado).toHaveBeenCalled();
+    expect(mockNotificacionService.notificarSegunEstado).toHaveBeenCalled();
   });
 
   // -----------------------
@@ -124,7 +127,9 @@ describe("🧩 PedidoService", () => {
     mockPedidoRepository.buscarPorId.mockResolvedValue(null);
 
     // Act & Assert
-    await expect(pedidoService.buscarPorId("123")).rejects.toThrow(RecursoNoExistente);
+    await expect(pedidoService.buscarPorId("123")).rejects.toThrow(
+      RecursoNoExistente
+    );
   });
 
   test("buscarPorId devuelve el pedido si existe", async () => {
@@ -144,19 +149,26 @@ describe("🧩 PedidoService", () => {
   // -----------------------
   test("actualizarEstado lanza error si vendedor intenta cancelar", async () => {
     // Arrange
-    const pedido = new Pedido({ comprador: {}, direccionEntrega: {}, moneda: "ARS" });
-    mockPedidoRepository.findById.mockResolvedValue(pedido);
-    mockUsuarioService.findById.mockResolvedValue({ id: "v1", tipoUsuario: "VENDEDOR" });
+    const pedido = new Pedido({
+      comprador: {},
+      direccionEntrega: {},
+      moneda: "ARS",
+    });
+    mockPedidoRepository.buscarPorId.mockResolvedValue(pedido);
+    mockUsuarioService.buscarPorId.mockResolvedValue({
+      id: "v1",
+      tipo: "vendedor",
+    });
 
     const solicitud = {
-      pedidoId: "p1",
       estado: EstadoPedido.CANCELADO,
       usuarioId: "v1",
       motivo: "cancelar",
     };
-
     // Act & Assert
-    await expect(pedidoService.actualizarEstado(solicitud)).rejects.toThrow(PermisoDenegado);
+    await expect(
+      pedidoService.actualizarEstado("p1", solicitud)
+    ).rejects.toThrow(PermisoDenegado);
   });
 
   test("actualizarEstado actualiza y notifica correctamente cuando se envía", async () => {
@@ -170,47 +182,54 @@ describe("🧩 PedidoService", () => {
     // Estado inicial válido para poder pasar a ENVIADO
     pedido.estado = EstadoPedido.EN_PREPARACION;
 
-    mockPedidoRepository.findById.mockResolvedValue(pedido);
-    mockUsuarioService.findById.mockResolvedValue({
+    mockPedidoRepository.buscarPorId.mockResolvedValue(pedido);
+    mockUsuarioService.buscarPorId.mockResolvedValue({
       id: "v1",
-      tipoUsuario: "VENDEDOR",
+      tipo: "vendedor",
     });
     mockPedidoRepository.actualizar.mockResolvedValue();
 
     const solicitud = {
-      pedidoId: "p1",
       estado: EstadoPedido.ENVIADO,
       usuarioId: "v1",
       motivo: "enviado",
     };
 
     // Act
-    const resultado = await pedidoService.actualizarEstado(solicitud);
+    const resultado = await pedidoService.actualizarEstado("p1", solicitud);
 
     // Assert
     expect(resultado.getEstado()).toBe(EstadoPedido.ENVIADO);
     expect(mockPedidoRepository.actualizar).toHaveBeenCalled();
-    expect(mockNotificacionService.notificarCompradorPedidoEnviado).toHaveBeenCalled();
+    expect(mockNotificacionService.notificarSegunEstado).toHaveBeenCalled();
   });
   test("actualizarEstado actualiza y notifica cuando se cancela", async () => {
     // Arrange
-    const pedido = new Pedido({ comprador: {}, direccionEntrega: {}, moneda: "ARS" });
-    mockPedidoRepository.findById.mockResolvedValue(pedido);
-    mockUsuarioService.findById.mockResolvedValue({ id: "u1", tipoUsuario: "COMPRADOR" });
+    const pedido = new Pedido({
+      comprador: {},
+      direccionEntrega: {},
+      moneda: "ARS",
+    });
+    mockPedidoRepository.buscarPorId.mockResolvedValue(pedido);
+    mockUsuarioService.buscarPorId.mockResolvedValue({
+      id: "u1",
+      tipo: "comprador",
+    });
     mockPedidoRepository.actualizar.mockResolvedValue();
 
     const solicitud = {
-      pedidoId: "p1",
       estado: EstadoPedido.CANCELADO,
       usuarioId: "u1",
       motivo: "cancelado",
     };
 
     // Act
-    const resultado = await pedidoService.actualizarEstado(solicitud);
+    const resultado = await pedidoService.actualizarEstado("p1", solicitud);
 
     // Assert
     expect(resultado.getEstado()).toBe(EstadoPedido.CANCELADO);
-    expect(mockNotificacionService.notificarVendedorPedidoCancelado).toHaveBeenCalled();
+    expect(
+      mockNotificacionService.notificarSegunEstado
+    ).toHaveBeenCalled();
   });
 });
