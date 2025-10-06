@@ -50,9 +50,6 @@ export class FactoryNotificacion {
 
         let usuarioDestino;
         if ([EstadoPedido.PENDIENTE, EstadoPedido.CANCELADO].includes(estado)) {
-            console.log(pedido.items[0])
-            console.log(pedido.items[0].producto)
-            console.log(pedido.items[0].producto.vendedor)
             usuarioDestino = pedido.items[0].producto.vendedor;
         } else {
             usuarioDestino = pedido.comprador;
