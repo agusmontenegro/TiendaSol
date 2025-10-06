@@ -1,9 +1,9 @@
-import { Pedido } from "../../backend/src/models/entities/pedido/pedido.js";
-import { EstadoPedido } from "../../backend/src/models/entities/pedido/estadoPedido.js";
-import { Moneda } from "../../backend/src/models/entities/Moneda.js";
-import { CampoRequerido } from "../../backend/src/errors/campoRequerido.js";
-import { FormatoInvalido } from "../../backend/src/errors/formatoInvalido.js";
-import { TransicionInvalida } from "../../backend/src/errors/transicionInvalida.js";
+import { Pedido } from "../../models/entities/pedido/pedido.js";
+import { EstadoPedido } from "../../models/entities/pedido/estadoPedido.js";
+import { Moneda } from "../../models/entities/Moneda.js";
+import { CampoRequerido } from "../../errors/campoRequerido.js";
+import { FormatoInvalido } from "../../errors/formatoInvalido.js";
+import { TransicionInvalida } from "../../errors/transicionInvalida.js";
 
 // 🔹 Mocks auxiliares
 const mockDireccion = {
@@ -184,10 +184,10 @@ describe("🧩 Dominio - Pedido", () => {
     });
 
     // Act
-    pedido.actualizarEstado(EstadoPedido.ENVIADO, { id: "vendedor" }, "OK");
+    pedido.actualizarEstado(EstadoPedido.CONFIRMADO, { id: "vendedor" }, "OK");
 
     // Assert
-    expect(pedido.getEstado()).toBe(EstadoPedido.ENVIADO);
+    expect(pedido.getEstado()).toBe(EstadoPedido.CONFIRMADO);
     expect(pedido.getHistorialEstados().length).toBeGreaterThan(0);
   });
 });

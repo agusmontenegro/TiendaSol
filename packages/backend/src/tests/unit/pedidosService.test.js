@@ -1,10 +1,10 @@
-import { PedidoService } from "../../backend/src/services/pedidoService.js";
-import { Pedido } from "../../backend/src/models/entities/pedido/pedido.js";
-import { EstadoPedido } from "../../backend/src/models/entities/pedido/estadoPedido.js";
-import { CampoRequerido } from "../../backend/src/errors/campoRequerido.js";
-import { CampoInconsistente } from "../../backend/src/errors/campoInconsistente.js";
-import { PermisoDenegado } from "../../backend/src/errors/permisoDenegado.js";
-import { RecursoNoExistente } from "../../backend/src/errors/recursoNoExistente.js";
+import { Pedido } from "../../models/entities/pedido/pedido.js";
+import { PedidoService } from "../../services/pedidoService.js";
+import { EstadoPedido } from "../../models/entities/pedido/estadoPedido.js";
+import { CampoRequerido } from "../../errors/campoRequerido.js";
+import { PermisoDenegado } from "../../errors/permisoDenegado.js";
+import { RecursoNoExistente } from "../../errors/recursoNoExistente.js";
+import { jest } from '@jest/globals';
 
 // ---------------------------
 // Mocks comunes
@@ -159,18 +159,29 @@ describe("🧩 PedidoService", () => {
     await expect(pedidoService.actualizarEstado(solicitud)).rejects.toThrow(PermisoDenegado);
   });
 
-  test("actualizarEstado actualiza y notifica correctamente cuando se envía", async () => {
+ test("actualizarEstado actualiza y notifica correctamente cuando se envía", async () => {
     // Arrange
-    const pedido = new Pedido({ comprador: {}, direccionEntrega: {}, moneda: "ARS" });
+    const pedido = new Pedido({
+        comprador: {},
+        direccionEntrega: {},
+        moneda: "ARS",
+    });
+
+    // Estado inicial válido para poder pasar a ENVIADO
+    pedido.estado = EstadoPedido.EN_PREPARACION;
+
     mockPedidoRepository.findById.mockResolvedValue(pedido);
-    mockUsuarioService.findById.mockResolvedValue({ id: "v1", tipoUsuario: "VENDEDOR" });
+    mockUsuarioService.findById.mockResolvedValue({
+        id: "v1",
+        tipoUsuario: "VENDEDOR",
+    });
     mockPedidoRepository.actualizar.mockResolvedValue();
 
     const solicitud = {
-      pedidoId: "p1",
-      estado: EstadoPedido.ENVIADO,
-      usuarioId: "v1",
-      motivo: "enviado",
+        pedidoId: "p1",
+        estado: EstadoPedido.ENVIADO,
+        usuarioId: "v1",
+        motivo: "enviado",
     };
 
     // Act
@@ -180,8 +191,7 @@ describe("🧩 PedidoService", () => {
     expect(resultado.getEstado()).toBe(EstadoPedido.ENVIADO);
     expect(mockPedidoRepository.actualizar).toHaveBeenCalled();
     expect(mockNotificacionService.notificarCompradorPedidoEnviado).toHaveBeenCalled();
-  });
-
+});
   test("actualizarEstado actualiza y notifica cuando se cancela", async () => {
     // Arrange
     const pedido = new Pedido({ comprador: {}, direccionEntrega: {}, moneda: "ARS" });
