@@ -16,7 +16,6 @@ describe("ProductoService.listarPorVendedor", () => {
 
     const service = new ProductoService(RepoFalso);
 
-    // Llamo con los nombres que tu implementación de service espera
     const res = await service.buscarTodos("2", "5", {
       vendedorId: "64a3b2f00000000000000001",
       termino: "auriculares",
