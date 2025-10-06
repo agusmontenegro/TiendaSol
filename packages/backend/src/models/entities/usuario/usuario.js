@@ -68,10 +68,4 @@ export class Usuario {
     setFechaAlta(valor) {
         this.fechaAlta = valor || new Date();
     }
-
-    setIdioma(valor) {
-        if (!valor)
-            throw new CampoRequerido("Idioma");
-        this.idioma = valor;
-    }
 }
