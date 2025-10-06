@@ -1,72 +1,63 @@
 import { PedidoModel } from "../schemas/PedidoSchema.js";
 
 export class PedidoRepository {
+  async buscarPorId(pedidoId) {
+    return await PedidoModel.findById(pedidoId);
+  }
 
-    async buscarPorId(pedidoId) {
-        return await PedidoModel.findById(pedidoId)
-            .populate({
-                path: 'items.producto',
-                populate: { path: 'vendedor' }
-            });
-    }
+  async buscarTodos(filtros) {
+    const { nombre, tipo } = filtros;
+    const query = {};
 
-    async buscarTodos(filtros) {
-        const { nombre, tipo } = filtros;
-        const query = {}
+    if (nombre) query.nombre = nombre;
 
-        if (nombre)
-            query.nombre = nombre
+    if (tipo) query.tipo = tipo;
 
-        if (tipo)
-            query.tipo = tipo
+    const pedidos = await PedidoModel.find(query);
 
-        const pedidos = await PedidoModel.find(query)
+    return pedidos;
+  }
 
-        return pedidos;
-    }
+  async buscarPorPagina(page, limit, filtros) {
+    const { nombre, tipo } = filtros;
+    const query = {};
 
-    async buscarPorPagina(page, limit, filtros) {
-        const { nombre, tipo } = filtros;
-        const query = {}
+    if (nombre) query.nombre = nombre;
 
-        if (nombre)
-            query.nombre = nombre
+    if (tipo) query.tipo = tipo;
 
-        if (tipo)
-            query.tipo = tipo
+    const skip = (page - 1) * limit;
+    const pedidos = await PedidoModel.find(query).limit(limit).skip(skip);
+    return pedidos;
+  }
 
-        const skip = (page - 1) * limit
-        const pedidos = await PedidoModel.find(query).limit(limit).skip(skip)
-        return pedidos
-    }
+  async contarTodos() {
+    const cantidadProductos = await PedidoModel.estimatedDocumentCount();
+    return cantidadProductos;
+  }
 
-    async contarTodos() {
-        const cantidadProductos = await PedidoModel.estimatedDocumentCount()
-        return cantidadProductos;
-    }
+  async crear(pedido) {
+    const nuevoPedido = await PedidoModel.create(pedido);
+    return nuevoPedido;
+  }
 
-    async crear(pedido) {
-        const nuevoPedido = await PedidoModel.create(pedido);
-        return nuevoPedido
-    }
+  async eliminar(id) {
+    const pedidoEliminado = await PedidoModel.findByIdAndDelete(id);
+    return pedidoEliminado;
+  }
 
-    async eliminar(id) {
-        const pedidoEliminado = await PedidoModel.findByIdAndDelete(id)
-        return pedidoEliminado;
-    }
-
-    async actualizar(pedido) {
-        return await PedidoModel.findOneAndUpdate(
-            { _id: pedido.id },
-            {
-                estado: pedido.estado,
-                historialEstados: pedido.historialEstados
-            },
-            {
-                new: true,
-                runValidators: true,
-                upsert: false
-            });
-    }
-
+  async actualizar(pedido) {
+    return await PedidoModel.findOneAndUpdate(
+      { _id: pedido.id },
+      {
+        estado: pedido.estado,
+        historialEstados: pedido.historialEstados,
+      },
+      {
+        new: true,
+        runValidators: true,
+        upsert: false,
+      }
+    );
+  }
 }

@@ -79,26 +79,31 @@ export const direccionEntregaSchema = new mongoose.Schema(
 
 direccionEntregaSchema.loadClass(DireccionEntrega);
 
-export const cambioEstadoPedidoSchema = new mongoose.Schema({
-  fecha: {
-    type: Date,
-    required: true,
+export const cambioEstadoPedidoSchema = new mongoose.Schema(
+  {
+    fecha: {
+      type: Date,
+      required: true,
+    },
+    estadoPedido: {
+      type: String,
+      required: true,
+      enum: Object.values(EstadoPedido),
+    },
+    usuario: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Usuario",
+      required: true,
+    },
+    motivo: {
+      type: String,
+      required: true,
+    },
   },
-  estadoPedido: {
-    type: String,
-    required: true,
-    enum: Object.values(EstadoPedido),
-  },
-  usuario: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Usuario",
-    required: true,
-  },
-  motivo: {
-    type: String,
-    required: true,
-  },
-});
+  {
+    _id: false,
+  }
+);
 
 cambioEstadoPedidoSchema.loadClass(CambioEstadoPedido);
 
@@ -147,6 +152,13 @@ pedidoSchema.statics.findByEstado = function (estado) {
 pedidoSchema.statics.findByComprador = function (compradorId) {
   return this.find({ comprador: compradorId });
 };
+
+pedidoSchema.pre(/^find/, function (next) {
+  this.populate("comprador", "");
+  this.populate("historialEstados.usuario", "");
+  this.populate("items.producto", "");
+  next();
+});
 
 pedidoSchema.loadClass(Pedido);
 

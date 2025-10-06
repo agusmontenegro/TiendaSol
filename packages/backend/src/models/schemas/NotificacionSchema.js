@@ -29,6 +29,11 @@ notificacionSchema.statics.findLeidas = function () {
   return this.find({ leida: true });
 };
 
+notificacionSchema.pre(/^find/, function (next) {
+  this.populate("usuarioDestino", "");
+  next();
+});
+
 notificacionSchema.loadClass(Notificacion);
 
 export const NotificacionModel = mongoose.model(

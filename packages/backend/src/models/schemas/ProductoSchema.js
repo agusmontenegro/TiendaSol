@@ -58,6 +58,7 @@ productoSchema.statics.findByVendedor = function (usuarioId) {
 };
 
 productoSchema.pre(/^find/, function (next) {
+  this.populate("vendedor", "");
   this.populate("categorias", "");
   next();
 });
