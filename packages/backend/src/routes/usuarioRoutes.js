@@ -55,6 +55,14 @@ export default function usuarioRoutes(getController) {
         }
     });
 
+    router.get(pathUsuario + "/:usuarioId/historialPedidos", async(req, res, next)=>{
+        try {
+            await getController(UsuarioController).obtenerHistorialDePedidos(req, res);
+        } catch (err) {
+            next(err)
+        }
+    })
+
     router.use(usuarioErrorHandler);
 
     return router;

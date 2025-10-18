@@ -14,12 +14,17 @@ export class TransicionesDeEstado {
         [EstadoPedido.PENDIENTE]: [EstadoPedido.CONFIRMADO, EstadoPedido.CANCELADO],
         [EstadoPedido.CONFIRMADO]: [EstadoPedido.EN_PREPARACION, EstadoPedido.CANCELADO],
         [EstadoPedido.EN_PREPARACION]: [EstadoPedido.ENVIADO, EstadoPedido.CANCELADO],
-        [EstadoPedido.ENVIADO]: [EstadoPedido.ENTREGADO],
+        [EstadoPedido.ENVIADO]: [EstadoPedido.ENTREGADO, EstadoPedido.CANCELADO],
         [EstadoPedido.ENTREGADO]: [],
         [EstadoPedido.CANCELADO]: []
     });
 
     static puedeTransicionar(de, a) {
+        // Permitir transición inicial desde estado no definido
+        if ((de === undefined || de === null) && a === EstadoPedido.PENDIENTE) {
+            return true;
+        }
+
         const posibles = this.transicionesValidas[de] || [];
         return posibles.includes(a);
     }

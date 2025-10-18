@@ -23,6 +23,10 @@ export class ItemPedido {
         return this.cantidad * this.precioUnitario
     }
 
+    getDetalle() {
+        return `- ${this.getProducto().getTitulo()} x${this.cantidad}`;
+    }
+
     getCantidad() {
         return this.cantidad
     }

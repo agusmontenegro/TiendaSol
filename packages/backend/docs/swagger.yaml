@@ -1,0 +1,838 @@
+openapi: 3.0.3
+info:
+  title: Tienda Sol - API de Comercio Electrónico
+  version: "1.0.0"
+  description: >
+    API REST para Tienda Sol — plataforma de comercio electrónico que permite
+    a vendedores publicar productos y a compradores realizar pedidos.
+    Documentación en español. Todos los identificadores (_id) son ObjectId de MongoDB (hex, 24 caracteres).
+servers:
+  - url: http://localhost:3000
+    description: Servidor local de desarrollo
+
+tags:
+  - name: Usuarios
+    description: Operaciones relacionadas con usuarios (compradores/vendedores).
+  - name: Productos
+    description: Gestión y búsqueda de productos.
+  - name: Pedidos
+    description: Ciclo de vida de pedidos (crear, cancelar, marcar enviado, historial).
+  - name: Categorías
+    description: Gestión de categorías de productos.
+  - name: Notificaciones
+    description: Notificaciones para compradores y vendedores.
+  - name: Health
+    description: Endpoint de verificación del servicio
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Estado del servicio
+      description: Retorna un objeto simple indicando que la API está operativa.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios (paginado)
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        "200":
+          description: Lista paginada de usuarios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginacionUsuarios'
+    post:
+      tags: [Usuarios]
+      summary: Crear un usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCreate'
+      responses:
+        "201":
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+
+  /usuarios/{usuarioId}:
+    get:
+      tags: [Usuarios]
+      summary: Obtener usuario por ID
+      parameters:
+        - $ref: '#/components/parameters/usuarioId'
+      responses:
+        "200":
+          description: Usuario encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Usuarios]
+      summary: Actualizar parcialmente un usuario
+      parameters:
+        - $ref: '#/components/parameters/usuarioId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioUpdate'
+      responses:
+        "200":
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+    delete:
+      tags: [Usuarios]
+      summary: Eliminar un usuario
+      parameters:
+        - $ref: '#/components/parameters/usuarioId'
+      responses:
+        "200":
+          description: Usuario eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+
+  /usuarios/{usuarioId}/notificaciones:
+    get:
+      tags: [Usuarios, Notificaciones]
+      summary: Obtener notificaciones de un usuario (filtradas)
+      description: Devuelve las notificaciones de un usuario. Query param `leidas` filtra por leídas/no leídas.
+      parameters:
+        - $ref: '#/components/parameters/usuarioId'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - name: leidas
+          in: query
+          schema:
+            type: boolean
+          description: Filtrar solo notificaciones leídas (true) o no leídas (false)
+      responses:
+        "200":
+          description: Lista paginada de notificaciones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginacionNotificaciones'
+
+  /usuarios/{usuarioId}/historialPedidos:
+    get:
+      tags: [Usuarios, Pedidos]
+      summary: Obtener historial de pedidos de un usuario
+      parameters:
+        - $ref: '#/components/parameters/usuarioId'
+      responses:
+        "200":
+          description: Historial de pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pedido'
+
+  /productos:
+    get:
+      tags: [Productos]
+      summary: Listar productos con filtros y paginación
+      description: Lista productos y permite filtrar por vendedor, categoría, término, precio, activo y orden.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - name: vendedorId
+          in: query
+          schema:
+            type: string
+            pattern: "^[a-fA-F0-9]{24}$"
+          description: ObjectId del vendedor
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+            pattern: "^[a-fA-F0-9]{24}$"
+          description: ObjectId de la categoría
+        - name: termino
+          in: query
+          schema:
+            type: string
+          description: Término de búsqueda (nombre, categoría o descripción)
+        - name: activo
+          in: query
+          schema:
+            type: boolean
+            default: true
+          description: Filtrar por productos activos
+        - name: precioMinimo
+          in: query
+          schema:
+            type: number
+          description: Precio mínimo del rango
+        - name: precioMaximo
+          in: query
+          schema:
+            type: number
+          description: Precio máximo del rango
+        - $ref: '#/components/parameters/orden'
+      responses:
+        "200":
+          description: Lista paginada de productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginacionProductos'
+    post:
+      tags: [Productos]
+      summary: Crear un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoCreate'
+      responses:
+        "201":
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+
+  /productos/{productoId}:
+    get:
+      tags: [Productos]
+      summary: Obtener un producto por ID
+      parameters:
+        - $ref: '#/components/parameters/productoId'
+      responses:
+        "200":
+          description: Producto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Productos]
+      summary: Actualizar un producto
+      parameters:
+        - $ref: '#/components/parameters/productoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoUpdate'
+      responses:
+        "200":
+          description: Producto actualizado
+    delete:
+      tags: [Productos]
+      summary: Eliminar un producto
+      parameters:
+        - $ref: '#/components/parameters/productoId'
+      responses:
+        "200":
+          description: Producto eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+
+  /categorias:
+    get:
+      tags: [Categorías]
+      summary: Listar categorías
+      responses:
+        "200":
+          description: Lista de categorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Categoria'
+    post:
+      tags: [Categorías]
+      summary: Crear una categoría
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaCreate'
+      responses:
+        "201":
+          description: Categoría creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+
+  /categorias/{categoriaId}:
+    get:
+      tags: [Categorías]
+      summary: Obtener categoría por ID
+      parameters:
+        - $ref: '#/components/parameters/categoriaId'
+      responses:
+        "200":
+          description: Categoría encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /notificaciones/{notificacionId}:
+    post:
+      tags: [Notificaciones]
+      summary: Marcar notificación como leída
+      parameters:
+        - $ref: '#/components/parameters/notificacionId'
+      responses:
+        "200":
+          description: Notificación marcada como leída
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notificacion'
+    delete:
+      tags: [Notificaciones]
+      summary: Eliminar notificación
+      parameters:
+        - $ref: '#/components/parameters/notificacionId'
+      responses:
+        "200":
+          description: Notificación eliminada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notificacion'
+
+  /pedidos:
+    get:
+      tags: [Pedidos]
+      summary: Listar pedidos (paginado)
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        "200":
+          description: Lista paginada de pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginacionPedidos'
+    post:
+      tags: [Pedidos]
+      summary: Crear un pedido
+      description: Crea un pedido validando stock y bajando el stock de los productos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCreate'
+      responses:
+        "201":
+          description: Pedido creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+
+  /pedidos/{pedidoId}:
+    get:
+      tags: [Pedidos]
+      summary: Obtener pedido por ID
+      parameters:
+        - $ref: '#/components/parameters/pedidoId'
+      responses:
+        "200":
+          description: Pedido encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Pedidos]
+      summary: Actualizar estado de pedido
+      description: Actualiza el estado del pedido (cancelar, marcar como enviado, confirmar, etc.). Los roles y validaciones se aplican en el servicio.
+      parameters:
+        - $ref: '#/components/parameters/pedidoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estado:
+                  type: string
+                  enum: [pendiente, confirmado, en_preparacion, enviado, entregado, cancelado]
+                usuarioId:
+                  type: string
+                  pattern: "^[a-fA-F0-9]{24}$"
+                motivo:
+                  type: string
+      responses:
+        "200":
+          description: Pedido actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+    delete:
+      tags: [Pedidos]
+      summary: Eliminar pedido
+      parameters:
+        - $ref: '#/components/parameters/pedidoId'
+      responses:
+        "200":
+          description: Pedido eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+
+components:
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+      description: Número de página (por defecto 1)
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 10
+      description: Cantidad de items por página
+    usuarioId:
+      name: usuarioId
+      in: path
+      required: true
+      description: ObjectId (MongoDB)
+      schema:
+        type: string
+        pattern: "^[a-fA-F0-9]{24}$"
+    productoId:
+      name: productoId
+      in: path
+      required: true
+      description: ObjectId (MongoDB)
+      schema:
+        type: string
+        pattern: "^[a-fA-F0-9]{24}$"
+    pedidoId:
+      name: pedidoId
+      in: path
+      required: true
+      description: ObjectId (MongoDB)
+      schema:
+        type: string
+        pattern: "^[a-fA-F0-9]{24}$"
+    categoriaId:
+      name: categoriaId
+      in: path
+      required: true
+      description: ObjectId (MongoDB)
+      schema:
+        type: string
+        pattern: "^[a-fA-F0-9]{24}$"
+    notificacionId:
+      name: notificacionId
+      in: path
+      required: true
+      description: ObjectId (MongoDB)
+      schema:
+        type: string
+        pattern: "^[a-fA-F0-9]{24}$"
+    orden:
+      name: orden
+      in: query
+      required: false
+      description: >
+        Ordenamiento como JSON string:
+        { "campo": "precio"|"vendidos", "direccion":"asc"|"desc" }
+      schema:
+        type: string
+        example: '{"campo":"precio","direccion":"asc"}'
+
+  responses:
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error404'
+    Unauthorized:
+      description: No autorizado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error400'
+    BadRequest:
+      description: Solicitud inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error400'
+    InternalError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error500'
+
+  schemas:
+    Usuario:
+      type: object
+      properties:
+        _id:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+          example: "652aaf2c8a3bdf0a77e9123b"
+        nombre:
+          type: string
+          example: "Juan Pérez"
+        email:
+          type: string
+          format: email
+          example: "juan@example.com"
+        telefono:
+          type: string
+          example: "+54 9 11 1234 5678"
+        tipo:
+          type: string
+          enum: [comprador, vendedor, admin]
+          example: comprador
+        fechaAlta:
+          type: string
+          format: date-time
+          description: Fecha automática de alta del usuario
+      required: [nombre, tipo]
+
+    UsuarioCreate:
+      type: object
+      properties:
+        nombre: { type: string }
+        email: { type: string, format: email }
+        telefono: { type: string }
+        tipo:
+          type: string
+          enum: [comprador, vendedor, admin]
+      required: [nombre, tipo]
+
+    UsuarioUpdate:
+      type: object
+      properties:
+        nombre: { type: string }
+        email: { type: string }
+        telefono: { type: string }
+        tipo:
+          type: string
+          enum: [comprador, vendedor, admin]
+
+    Categoria:
+      type: object
+      properties:
+        _id:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        nombre:
+          type: string
+          example: "Electrodomésticos"
+      required: [nombre]
+
+    CategoriaCreate:
+      type: object
+      properties:
+        nombre: { type: string }
+      required: [nombre]
+
+    Notificacion:
+      type: object
+      properties:
+        _id:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        usuarioDestino:
+          $ref: '#/components/schemas/Usuario'
+        mensaje:
+          type: string
+          example: "Tu pedido fue enviado"
+        leida:
+          type: boolean
+          default: false
+        fechaAlta:
+          type: string
+          format: date-time
+      required: [usuarioDestino]
+
+    ItemPedido:
+      type: object
+      properties:
+        producto:
+          $ref: '#/components/schemas/Producto'
+        cantidad:
+          type: integer
+          minimum: 1
+          example: 2
+        precioUnitario:
+          type: number
+          example: 1200
+      required: [producto, cantidad, precioUnitario]
+
+    DireccionEntrega:
+      type: object
+      properties:
+        calle: { type: string }
+        altura: { type: string }
+        piso: { type: string }
+        departamento: { type: string }
+        codigoPostal: { type: string }
+        ciudad: { type: string }
+        provincia: { type: string }
+        pais: { type: string }
+        lat: { type: string }
+        lon: { type: string }
+      required: [calle, altura, codigoPostal, ciudad, provincia, pais]
+
+    CambioEstadoPedido:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date-time
+        estadoPedido:
+          type: string
+          enum: [pendiente, confirmado, en_preparacion, enviado, entregado, cancelado]
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+        motivo:
+          type: string
+      required: [fecha, estadoPedido, usuario, motivo]
+
+    Pedido:
+      type: object
+      properties:
+        _id:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        comprador:
+          $ref: '#/components/schemas/Usuario'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPedido'
+        total:
+          type: number
+          example: 5000
+        moneda:
+          type: string
+          enum: [ARS, USD, EUR]
+        direccionEntrega:
+          $ref: '#/components/schemas/DireccionEntrega'
+        estado:
+          type: string
+          enum: [pendiente, confirmado, en_preparacion, enviado, entregado, cancelado]
+          default: pendiente
+        fechaDeCreacion:
+          type: string
+          format: date-time
+        historialEstados:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioEstadoPedido'
+      required: [comprador, items, moneda, direccionEntrega]
+
+    PedidoCreate:
+      type: object
+      properties:
+        compradorId:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        direccionEntrega:
+          $ref: '#/components/schemas/DireccionEntrega'
+        moneda:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPedido'
+      required: [compradorId, direccionEntrega, moneda, items]
+
+    Producto:
+      type: object
+      properties:
+        _id:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        vendedor:
+          $ref: '#/components/schemas/Usuario'
+        titulo:
+          type: string
+          example: "Auriculares Bluetooth"
+        descripcion:
+          type: string
+          example: "Auriculares con cancelación de ruido"
+        categorias:
+          type: array
+          items:
+            $ref: '#/components/schemas/Categoria'
+        precio:
+          type: number
+          example: 12999.99
+        moneda:
+          type: string
+          enum: [ARS, USD, EUR]
+        stock:
+          type: integer
+          example: 10
+        fotos:
+          type: array
+          items:
+            type: string
+            example: "data:image/png;base64,..."
+        activo:
+          type: boolean
+          example: true
+      required: [vendedor, titulo, precio, moneda, stock, activo]
+
+    ProductoCreate:
+      type: object
+      properties:
+        vendedorId:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+        titulo: { type: string }
+        descripcion: { type: string }
+        categorias:
+          type: array
+          items:
+            type: string
+            pattern: "^[a-fA-F0-9]{24}$"
+        precio: { type: number }
+        moneda: { type: string }
+        stock: { type: integer }
+        activo: { type: boolean }
+      required: [vendedorId, titulo, precio, moneda, stock, activo]
+
+    ProductoUpdate:
+      type: object
+      properties:
+        titulo: { type: string }
+        descripcion: { type: string }
+        categorias:
+          type: array
+          items:
+            type: string
+            pattern: "^[a-fA-F0-9]{24}$"
+        precio: { type: number }
+        moneda:
+          type: string
+          enum: [ARS, USD, EUR]
+        stock: { type: integer }
+        activo: { type: boolean }
+
+    PaginacionUsuarios:
+      type: object
+      properties:
+        pagina: { type: integer }
+        perPage: { type: integer }
+        total: { type: integer }
+        totalPaginas: { type: integer }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Usuario'
+
+    PaginacionProductos:
+      type: object
+      properties:
+        pagina: { type: integer }
+        perPage: { type: integer }
+        total: { type: integer }
+        totalPaginas: { type: integer }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Producto'
+
+    PaginacionPedidos:
+      type: object
+      properties:
+        pagina: { type: integer }
+        perPage: { type: integer }
+        total: { type: integer }
+        totalPaginas: { type: integer }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pedido'
+
+    PaginacionNotificaciones:
+      type: object
+      properties:
+        pagina: { type: integer }
+        perPage: { type: integer }
+        total: { type: integer }
+        totalPaginas: { type: integer }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notificacion'
+
+    Error400:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Solicitud inválida o campo requerido faltante"
+
+    Error404:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Recurso no encontrado"
+
+    Error500:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Ups. Algo sucedió en el servidor."

@@ -1,4 +1,4 @@
-import { NotificacionModel } from "../schemas/notificacionSchema.js";
+import { NotificacionModel } from "../schemas/NotificacionSchema.js";
 
 export class NotificacionRepository {
   async buscarPorId(id) {
@@ -39,11 +39,14 @@ export class NotificacionRepository {
   }
 
   async buscarPorPagina(page, limit, filtros) {
-    const { leidas } = filtros;
+    const { usuarioId, leidas } = filtros;
     let query = {};
 
     if (leidas)
       query.leida = leidas;
+
+    if (usuarioId)
+      query['usuarioDestino'] = usuarioId;
 
     const skip = (page - 1) * limit;
     const notificaciones = await NotificacionModel.find(query)

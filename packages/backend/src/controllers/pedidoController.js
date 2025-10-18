@@ -39,4 +39,33 @@ export class PedidoController {
         res.status(200).json(pedidosPaginados);
     }
 
+    async actualizarEstado(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const body = req.body
+        const pedidoActualizado = await this.pedidoService.actualizarEstado(pedidoId, body)
+        res.status(200).json(pedidoActualizado)
+    }
+
+    async eliminar(req, res) {
+        const { pedidoId } = req.params;
+
+        if (!pedidoId)
+            throw new CampoRequerido("pedidoId")
+        if (!isValidObjectId(pedidoId))
+            throw new FormatoInvalido("pedidoId")
+
+        const pedido = await this.pedidoService.buscarPorId(pedidoId);
+
+        if (!pedido)
+            throw new RecursoNoExistente("Pedido", pedidoId);
+
+        const pedidoEliminado = await this.pedidoService.eliminar(pedidoId);
+        res.status(200).json(pedidoEliminado);
+    }
 }

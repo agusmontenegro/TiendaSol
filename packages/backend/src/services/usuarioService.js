@@ -1,10 +1,12 @@
 import { RecursoNoExistente } from "../errors/recursoNoExistente.js";
 import { Usuario } from "../models/entities/usuario/usuario.js";
 
+
 export class UsuarioService {
 
-  constructor(usuarioRepository) {
+  constructor(usuarioRepository, pedidoService) {
     this.usuarioRepository = usuarioRepository;
+    this.pedidoService = pedidoService;
   }
 
   async buscarTodos(page, limit, filtros) {
@@ -84,5 +86,12 @@ export class UsuarioService {
     }
 
     return usuarioEliminado;
+  }
+
+  async obtenerHistorialPedidos(id){
+    const usuario = await this.usuarioRepository.buscarPorId(id);
+    // tengo que traer del pedidos service todos los pedidos que tengan
+    // a este usuario como comprador.
+    return await this.pedidoService.buscarPorUsuario(usuario);
   }
 }

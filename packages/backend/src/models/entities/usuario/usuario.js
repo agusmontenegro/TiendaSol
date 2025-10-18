@@ -48,12 +48,6 @@ export class Usuario {
         return this.fechaAlta;
     }
 
-    setNombre(valor) {
-        if (!valor)
-            throw new CampoRequerido("Nombre");
-        this.nombre = valor;
-    }
-
     setEmail(valor) {
         this.email = valor || null;
     }

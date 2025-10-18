@@ -1,145 +1,167 @@
-import { EstadoPedido } from "./estadoPedido.js"
-import { CambioEstadoPedido } from "./cambioEstadoPedido.js"
+import { EstadoPedido } from "./estadoPedido.js";
 import { TransicionesDeEstado } from "./estadoPedido.js";
 import { esEstadoValido } from "../../../utils/helpers.js";
-import { CampoRequerido } from "../../../errors/campoRequerido.js"
+import { CampoRequerido } from "../../../errors/campoRequerido.js";
+import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
+import { TransicionInvalida } from "../../../errors/transicionInvalida.js";
 
 export class Pedido {
-    constructor(pedidoData) {
-        //Se analizará si es necesario validar que inicialmente sea obligatorio el comprador
-        if (!pedidoData.comprador) {
-            throw new CampoRequerido("Comprador")
-        }
-
-        if (!pedidoData.direccionEntrega) {
-            throw new CampoRequerido("Dirección de entrega")
-        }
-
-        this.comprador = pedidoData.comprador
-        this.items = []
-        this.total = 0
-        this.moneda = pedidoData.moneda
-        this.direccionEntrega = pedidoData.direccionEntrega
-        this.estado = EstadoPedido.PENDIENTE
-        this.fechaDeCreacion = new Date()
-        this.historialEstados = []
+  constructor(pedidoData) {
+    //Se analizará si es necesario validar que inicialmente sea obligatorio el comprador
+    if (!pedidoData.comprador) {
+      throw new CampoRequerido("Comprador");
     }
 
-    calcularTotal() {
-        this.total = this.items.reduce((total, item) => total += item.subTotal(), 0)
+    if (!pedidoData.direccionEntrega) {
+      throw new CampoRequerido("Dirección de entrega");
+    }
+    const now = new Date();
+    this.comprador = pedidoData.comprador;
+    this.items = [];
+    this.total = 0;
+    this.estado = EstadoPedido.PENDIENTE;
+    this.moneda = pedidoData.moneda;
+    this.direccionEntrega = pedidoData.direccionEntrega;
+    this.fechaDeCreacion = now;
+    this.historialEstados = [
+      {
+        estadoPedido: EstadoPedido.PENDIENTE,
+        usuario: this.comprador._id,
+        motivo: "Pedido Creado",
+        fecha: now,
+      },
+    ];
+  }
+
+  calcularTotal() {
+    this.total = this.items.reduce(
+      (total, item) => (total += item.subTotal()),
+      0
+    );
+  }
+
+  actualizarEstado(nuevoEstado, quien, motivo) {
+    if (!esEstadoValido(nuevoEstado) || !nuevoEstado) {
+      throw new FormatoInvalido("estado");
     }
 
-    actualizarEstado(nuevoEstado, quien, motivo) {
-        if (!nuevoEstado) {
-            throw new Error("Para realizar cambios de estado el nuevo estado no debe ser nulo")
-        }
-
-        if (!esEstadoValido(nuevoEstado)) {
-            throw new Error(`El nuevo estado es inválido: ${nuevoEstado}`);
-        }
-
-        if (!TransicionesDeEstado.puedeTransicionar(this.estado, nuevoEstado)) {
-            throw new Error(`Transición inválida: no se puede pasar de ${this.estado} a ${nuevoEstado}`);
-        }
-
-        const cambioEstado = new CambioEstadoPedido({ estado: nuevoEstado, pedido: this, usuario: quien, motivo: motivo })
-        this.estado = nuevoEstado;
-        this.agregarAlHistorialDeEstados(cambioEstado);
+    if (!TransicionesDeEstado.puedeTransicionar(this.estado, nuevoEstado)) {
+      throw new TransicionInvalida(this.estado, nuevoEstado);
     }
 
-    // uso los metodos get porque por mas que sean publicos los atributos
-    // trato de mantener las reglas del OOP
-    validarStock() {
-        return this.items.every(item => item.getProducto().estaDisponible(item.getCantidad()))
-    }
+    this.estado = nuevoEstado;
 
-    agregarItem(item) {
-        this.items.push(item)
-    }
+    this.agregarAlHistorialDeEstados({
+      estadoPedido: nuevoEstado,
+      usuario: quien._id,
+      motivo: motivo,
+      fecha: new Date(),
+    });
+  }
 
-    quitarItem(item) {
-        this.items = this.items.filter(i => i !== item);
-    }
+  // uso los metodos get porque por mas que sean publicos los atributos
+  // trato de mantener las reglas del OOP
+  validarStock() {
+    return this.items.every((item) =>
+      item.getProducto().estaDisponible(item.getCantidad())
+    );
+  }
 
-    agregarAlHistorialDeEstados(estado) {
-        this.historialEstados.push(estado)
-    }
+  agregarItem(item) {
+    this.items.push(item);
+  }
 
-    quitarDelHistorialDeEstados(estado) {
-        this.historialEstados = this.historialEstados.filter(e => e !== estado);
-    }
+  quitarItem(item) {
+    this.items = this.items.filter((i) => i !== item);
+  }
 
-    tieneVendedorUnico() {
-        if (this.items.length === 0)
-            return true;
+  agregarAlHistorialDeEstados(estado) {
+    this.historialEstados.push(estado);
+  }
 
-        const vendedorUnico = this.items[0].getProducto().getVendedor();
-        return this.items.every(item => item.getProducto().getVendedor() === vendedorUnico);
-    }
+  quitarDelHistorialDeEstados(estado) {
+    this.historialEstados = this.historialEstados.filter((e) => e !== estado);
+  }
 
-    tieneMismaMoneda() {
-        if (this.items.length === 0)
-            return true;
+  tieneVendedorUnico() {
+    if (this.items.length === 0) return true;
 
-        const moneda = this.items[0].getProducto().getMoneda();
-        return this.items.every(item => item.getProducto().getMoneda() === moneda);
-    }
+    const vendedorUnico = this.items[0].getProducto().getVendedor();
+    return this.items.every(
+      (item) => item.getProducto().getVendedor() === vendedorUnico
+    );
+  }
 
-    getComprador() {
-        return this.comprador;
-    }
+  tieneMismaMoneda() {
+    if (this.items.length === 0) return true;
 
-    getItems() {
-        return this.items;
-    }
+    const moneda = this.items[0].getProducto().getMoneda();
+    return this.items.every(
+      (item) => item.getProducto().getMoneda() === moneda
+    );
+  }
 
-    getTotal() {
-        return this.total;
-    }
+  getDetalleProductos() {
+    return this.items.map((item) => item.getDetalle()).join("\n");
+  }
 
-    getMoneda() {
-        return this.moneda;
-    }
+  getDireccion() {
+    const dir = this.direccionEntrega;
+    return `${dir.calle} ${dir.altura}, ${dir.ciudad}, ${dir.provincia}, ${dir.pais}`;
+  }
 
-    getDireccionEntrega() {
-        return this.direccionEntrega;
-    }
+  getComprador() {
+    return this.comprador;
+  }
 
-    getEstado() {
-        return this.estado;
-    }
+  getItems() {
+    return this.items;
+  }
 
-    getFechaDeCreacion() {
-        return this.fechaDeCreacion;
-    }
+  getTotal() {
+    return this.total;
+  }
 
-    getHistorialEstados() {
-        return this.historialEstados;
-    }
+  getMoneda() {
+    return this.moneda;
+  }
 
-    setComprador(valor) {
-        if (!valor)
-            throw new CampoRequerido("Comprador");
-        this.comprador = valor;
-    }
+  getDireccionEntrega() {
+    return this.direccionEntrega;
+  }
 
-    setMoneda(valor) {
-        this.moneda = valor;
-    }
+  getEstado() {
+    return this.estado;
+  }
 
-    setDireccionEntrega(valor) {
-        if (!valor)
-            throw new CampoRequerido("Dirección de entrega");
-        this.direccionEntrega = valor;
-    }
+  getFechaDeCreacion() {
+    return this.fechaDeCreacion;
+  }
 
-    setEstado(valor) {
-        if (!esEstadoValido(valor))
-            throw new Error(`Estado inválido: ${valor}`);
-        this.estado = valor;
-    }
+  getHistorialEstados() {
+    return this.historialEstados;
+  }
 
-    setFechaDeCreacion(valor) {
-        this.fechaDeCreacion = valor || new Date();
-    }
-}      
+  setComprador(valor) {
+    if (!valor) throw new CampoRequerido("Comprador");
+    this.comprador = valor;
+  }
+
+  setMoneda(valor) {
+    this.moneda = valor;
+  }
+
+  setDireccionEntrega(valor) {
+    if (!valor) throw new CampoRequerido("Dirección de entrega");
+    this.direccionEntrega = valor;
+  }
+
+  setEstado(valor) {
+    if (!esEstadoValido(valor)) throw new Error(`Estado inválido: ${valor}`);
+    this.estado = valor;
+  }
+
+  setFechaDeCreacion(valor) {
+    this.fechaDeCreacion = valor || new Date();
+  }
+}
