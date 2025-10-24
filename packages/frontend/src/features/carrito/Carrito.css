@@ -1,0 +1,200 @@
+.carrito-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    padding: 40px;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f2f2f2;
+}
+
+.carrito-productos {
+    flex: 2;
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+}
+
+.carrito-resumen {
+    flex: 1;
+    min-width: 300px;
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tabla-productos {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    table-layout: fixed;
+    min-width: 500px;
+}
+
+.tabla-productos th,
+.tabla-productos td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    word-wrap: break-word;
+    vertical-align: top;
+}
+
+.producto-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.producto-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.cantidad-control {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cantidad-control button {
+    background-color: #eee;
+    border: 1px solid #ccc;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.cantidad-control button:active {
+    transform: scale(0.98);
+}
+
+.cantidad-control span {
+    min-width: 24px;
+    text-align: center;
+}
+
+.codigo-descuento {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.codigo-descuento input {
+    flex: 1;
+    padding: 10px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.codigo-descuento button {
+    background-color: #3483FA;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.codigo-descuento button:hover {
+    background-color: #2968c8;
+}
+
+.codigo-descuento button:active {
+    transform: scale(0.98);
+}
+
+.comprar-btn {
+    background-color: #00a650;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 6px;
+    width: 100%;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.comprar-btn:hover {
+    background-color: #00914a;
+}
+
+.comprar-btn:active {
+    transform: scale(0.98);
+}
+
+.resumen-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.resumen-divider {
+    border-top: 1px solid #ccc;
+    margin: 20px 0;
+}
+
+.resumen-total {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+@media (max-width: 768px) {
+    .carrito-layout {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .carrito-productos,
+    .carrito-resumen {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .tabla-productos td {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .producto-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cantidad-control {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .producto-img {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 4px;
+    }
+
+    .codigo-descuento input,
+    .codigo-descuento button {
+        font-size: 14px;
+    }
+
+    .comprar-btn {
+        font-size: 16px;
+    }
+}
