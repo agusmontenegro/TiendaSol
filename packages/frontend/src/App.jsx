@@ -11,7 +11,7 @@ import Producto from "./features/producto/Producto";
 const theme = createTheme({
   palette: {
     primary: {
-      main: "#24044e"
+      main: "#005472"
     }
   }
 })
