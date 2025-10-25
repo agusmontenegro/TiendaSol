@@ -1,83 +1,97 @@
-import dotenv from "dotenv"
+import dotenv from "dotenv";
 dotenv.config();
-import express from "express"
-import { Server } from "./server.js"
+import cors from "cors";
+import express from "express";
+import { Server } from "./server.js";
 
-import routes from "./src/routes/routes.js"
+import routes from "./src/routes/routes.js";
 
-import { HealthController } from "./src/controllers/healthController.js"
+import { HealthController } from "./src/controllers/healthController.js";
 
 import { cargarLocales } from "./src/locales/index.js";
-import { NotificacionController } from "./src/controllers/notificacionController.js"
-import { NotificacionService } from "./src/services/notificacionService.js"
-import { NotificacionRepository } from "./src/models/repositories/notificacionRepository.js"
-import { FactoryNotificacion } from "./src/models/entities/notificacion/factoryNotificacion.js"
+import { NotificacionController } from "./src/controllers/notificacionController.js";
+import { NotificacionService } from "./src/services/notificacionService.js";
+import { NotificacionRepository } from "./src/models/repositories/notificacionRepository.js";
+import { FactoryNotificacion } from "./src/models/entities/notificacion/factoryNotificacion.js";
 
-import { UsuarioController } from "./src/controllers/usuarioController.js"
-import { UsuarioService } from "./src/services/usuarioService.js"
-import { UsuarioRepository } from "./src/models/repositories/usuarioRepository.js"
+import { UsuarioController } from "./src/controllers/usuarioController.js";
+import { UsuarioService } from "./src/services/usuarioService.js";
+import { UsuarioRepository } from "./src/models/repositories/usuarioRepository.js";
 
-import { PedidoController } from "./src/controllers/pedidoController.js"
-import { PedidoService } from "./src/services/pedidoService.js"
-import { PedidoRepository } from "./src/models/repositories/pedidoRepository.js"
+import { PedidoController } from "./src/controllers/pedidoController.js";
+import { PedidoService } from "./src/services/pedidoService.js";
+import { PedidoRepository } from "./src/models/repositories/pedidoRepository.js";
 
-import { ProductoController } from "./src/controllers/productoController.js"
-import { ProductoService } from "./src/services/productoService.js"
-import { ProductoRepository } from "./src/models/repositories/productoRepository.js"
+import { ProductoController } from "./src/controllers/productoController.js";
+import { ProductoService } from "./src/services/productoService.js";
+import { ProductoRepository } from "./src/models/repositories/productoRepository.js";
 
-import { CategoriaController } from "./src/controllers/categoriaController.js"
-import { CategoriaService } from "./src/services/categoriaService.js"
-import { CategoriaRepository } from "./src/models/repositories/categoriaRepository.js"
+import { CategoriaController } from "./src/controllers/categoriaController.js";
+import { CategoriaService } from "./src/services/categoriaService.js";
+import { CategoriaRepository } from "./src/models/repositories/categoriaRepository.js";
 
 import { connectDB } from "./src/utils/db/conn.js";
 
-const app = express()
-app.use(express.json())
+const app = express();
+app.use(express.json());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+  })
+);
+await connectDB();
 
-await connectDB()
+const port = process.env.SERVER_PORT || 3000;
 
-const port = process.env.SERVER_PORT || 3000
-
-const server = new Server(app, port)
+const server = new Server(app, port);
 
 //Health
-const healthController = new HealthController()
-server.setController(HealthController, healthController)
+const healthController = new HealthController();
+server.setController(HealthController, healthController);
 
 //Notificacion
 const locales = await cargarLocales();
-const notificacionRepository = new NotificacionRepository()
-const notificacionFactory = new FactoryNotificacion("en", locales)
-const notificacionService = new NotificacionService(notificacionFactory, notificacionRepository)
-const notificacionController = new NotificacionController(notificacionService)
-server.setController(NotificacionController, notificacionController)
+const notificacionRepository = new NotificacionRepository();
+const notificacionFactory = new FactoryNotificacion("en", locales);
+const notificacionService = new NotificacionService(
+  notificacionFactory,
+  notificacionRepository
+);
+const notificacionController = new NotificacionController(notificacionService);
+server.setController(NotificacionController, notificacionController);
 
 //Usuario
-const usuarioRepository = new UsuarioRepository()
-const usuarioService = new UsuarioService(usuarioRepository)
-const usuarioController = new UsuarioController(usuarioService, notificacionService)
-server.setController(UsuarioController, usuarioController)
+const usuarioRepository = new UsuarioRepository();
+const usuarioService = new UsuarioService(usuarioRepository);
+const usuarioController = new UsuarioController(
+  usuarioService,
+  notificacionService
+);
+server.setController(UsuarioController, usuarioController);
 
 //Producto
-const productoRepository = new ProductoRepository()
-const productoService = new ProductoService(productoRepository, usuarioService)
-const productoController = new ProductoController(productoService)
-server.setController(ProductoController, productoController)
+const productoRepository = new ProductoRepository();
+const productoService = new ProductoService(productoRepository, usuarioService);
+const productoController = new ProductoController(productoService);
+server.setController(ProductoController, productoController);
 
 //Pedido
-const pedidoRepository = new PedidoRepository()
-const pedidoService = new PedidoService(pedidoRepository, usuarioService, notificacionService, productoService)
-const pedidoController = new PedidoController(pedidoService)
-server.setController(PedidoController, pedidoController)
+const pedidoRepository = new PedidoRepository();
+const pedidoService = new PedidoService(
+  pedidoRepository,
+  usuarioService,
+  notificacionService,
+  productoService
+);
+const pedidoController = new PedidoController(pedidoService);
+server.setController(PedidoController, pedidoController);
 
 //Categoria
-const categoriaRepository = new CategoriaRepository()
-const categoriaService = new CategoriaService(categoriaRepository)
-const categoriaController = new CategoriaController(categoriaService)
-server.setController(CategoriaController, categoriaController)
+const categoriaRepository = new CategoriaRepository();
+const categoriaService = new CategoriaService(categoriaRepository);
+const categoriaController = new CategoriaController(categoriaService);
+server.setController(CategoriaController, categoriaController);
 
-
-
-routes.forEach(route => server.addRoute(route))
+routes.forEach((route) => server.addRoute(route));
 server.configureRoutes();
 server.launch();
