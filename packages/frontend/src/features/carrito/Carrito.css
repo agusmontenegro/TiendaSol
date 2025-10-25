@@ -1,11 +1,19 @@
+body {
+    font-size: 15px;
+    line-height: 1.4;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+    padding: 0;
+}
+
 .carrito-layout {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 40px;
-    padding: 40px;
-    font-family: 'Segoe UI', sans-serif;
-    background-color: #f2f2f2;
+    gap: 30px;
+    margin: 40px auto;
+    max-width: 1300px;
 }
 
 .carrito-productos {
@@ -15,6 +23,7 @@
     border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     overflow-x: auto;
+    max-width: 100%;
 }
 
 .carrito-resumen {
@@ -30,8 +39,8 @@
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
-    table-layout: fixed;
-    min-width: 500px;
+    table-layout: auto;
+    min-width: 600px;
 }
 
 .tabla-productos th,
@@ -40,15 +49,60 @@
     border-bottom: 1px solid #ddd;
     text-align: left;
     word-wrap: break-word;
-    vertical-align: top;
+    vertical-align: middle;
+    font-size: 14px;
 }
+
+.col-nombre {
+    width: 10%;
+}
+
+.col-precio {
+    width: 1%;
+}
+
+.col-cantidad {
+    width: 0.1%;
+}
+
+.col-subtotal {
+    width: 1%;
+    text-align: center;
+}
+
+.col-eliminar {
+    width: 0.1%;
+    text-align: center;
+}
+
+.titulo-carrito {
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 
 .producto-info {
     display: flex;
     align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 10px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
+
+.producto-info span {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+}
+
 
 .producto-img {
     width: 50px;
@@ -60,18 +114,20 @@
 
 .cantidad-control {
     display: flex;
-    gap: 6px;
+    gap: 1px;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
 }
 
 .cantidad-control button {
     background-color: #eee;
     border: 1px solid #ccc;
-    padding: 4px 8px;
+    padding: 4px 6px;
     border-radius: 4px;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.1s ease;
+    font-size: 7px;
 }
 
 .cantidad-control button:active {
@@ -79,8 +135,9 @@
 }
 
 .cantidad-control span {
-    min-width: 24px;
+    min-width: 20px;
     text-align: center;
+    font-size: 14px;
 }
 
 .codigo-descuento {
@@ -92,7 +149,7 @@
 .codigo-descuento input {
     flex: 1;
     padding: 10px;
-    font-size: 15px;
+    font-size: 14px;
     border: 1px solid #ccc;
     border-radius: 5px;
 }
@@ -103,7 +160,7 @@
     border: none;
     padding: 10px 16px;
     border-radius: 5px;
-    font-size: 15px;
+    font-size: 14px;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.1s ease;
 }
@@ -123,7 +180,7 @@
     border: none;
     border-radius: 6px;
     width: 100%;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 20px;
@@ -142,7 +199,7 @@
     display: flex;
     justify-content: space-between;
     margin-bottom: 12px;
-    font-size: 16px;
+    font-size: 14px;
 }
 
 .resumen-divider {
@@ -155,21 +212,41 @@
     font-size: 18px;
 }
 
+.btn-eliminar {
+    background: none;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px;
+    transition: transform 0.1s ease;
+}
+
+.btn-eliminar:active {
+    transform: scale(0.95);
+}
+
+.btn-eliminar:hover {
+    color: #d00;
+}
+
 @media (max-width: 768px) {
     .carrito-layout {
         flex-direction: column;
-        padding: 20px;
+        margin: 20px auto;
+        max-width: 100%;
     }
 
     .carrito-productos,
     .carrito-resumen {
         width: 100%;
+        padding: 16px;
+        box-shadow: none;
     }
 }
 
 @media (max-width: 600px) {
     .tabla-productos td {
-        font-size: 14px;
+        font-size: 13px;
         padding: 8px;
     }
 
@@ -179,8 +256,10 @@
     }
 
     .cantidad-control {
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 4px;
     }
 
     .producto-img {
@@ -191,10 +270,18 @@
 
     .codigo-descuento input,
     .codigo-descuento button {
-        font-size: 14px;
+        font-size: 13px;
     }
 
     .comprar-btn {
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .col-cantidad::after {
+        content: "";
+    }
+
+    .col-cantidad {
+        font-size: 0;
     }
 }

@@ -72,17 +72,18 @@ export default function Carrito() {
     return (
         <div className="carrito-layout">
             <div className="carrito-productos">
-                <h2>Mi carrito</h2>
+                <h2>Carrito de compras 🛒</h2>
                 <table className="tabla-productos">
                     <thead>
                         <tr>
-                            <th>Producto</th>
-                            <th>Precio</th>
-                            <th>Cantidad</th>
-                            <th>Subtotal</th>
-                            <th></th>
+                            <th className="col-nombre">Producto</th>
+                            <th className="col-precio">Precio</th>
+                            <th className="col-cantidad">Cantidad</th>
+                            <th className="col-subtotal">Subtotal</th>
+                            <th className="col-eliminar"></th>
                         </tr>
                     </thead>
+
                     <tbody>
                         {productos.map(p => (
                             <tr key={p.id}>
@@ -101,9 +102,12 @@ export default function Carrito() {
                                     </div>
                                 </td>
                                 <td>${p.precio * p.cantidad}</td>
-                                <td>
-                                    <button onClick={() => eliminarProducto(p.id)}>Eliminar</button>
+                                <td className="col-eliminar">
+                                    <button className="btn-eliminar" onClick={() => eliminarProducto(p.id)}>
+                                        <i className="bi bi-trash3"></i>
+                                    </button>
                                 </td>
+
                             </tr>
                         ))}
                     </tbody>
@@ -111,8 +115,8 @@ export default function Carrito() {
             </div>
 
             <div className="carrito-resumen">
-                <h3>Resumen</h3>
-
+                <h3>Resumen de compra</h3>
+                <div className="resumen-divider"></div>
                 <div className="resumen-item">
                     <span>Subtotal</span>
                     <span>${subtotal}</span>
@@ -121,7 +125,7 @@ export default function Carrito() {
                 <div className="codigo-descuento">
                     <input
                         type="text"
-                        placeholder="Código de descuento"
+                        placeholder="¿Tenés un cupón? Usalo acá"
                         value={codigo}
                         onChange={(e) => setCodigo(e.target.value)}
                     />
