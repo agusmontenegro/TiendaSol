@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { createTheme, ThemeProvider } from "@mui/material"
@@ -32,6 +32,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Layout />} >
             <Route index element={<Login />} />
+            {/* <Route index element={<Home />} /> */}
             <Route path="/producto/:id" element={<Producto />} />
             <Route path="/catalogo" element={<Catalogo />} />
             <Route path="/carrito" element={<Carrito />} />
