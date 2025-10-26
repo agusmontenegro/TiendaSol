@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Imperial+Script&display=swap');
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 30px;
+  margin: 0;
+  background: #1c1c1c;
+  color: white;
+}
+
+header > div{
+    display: flex;
+    gap: 30px;
+}
+
+.logo-text {
+  font-family: 'Imperial Script', cursive;
+  font-size: 70px;
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+}

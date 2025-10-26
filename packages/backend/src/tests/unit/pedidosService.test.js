@@ -55,7 +55,7 @@ beforeEach(() => {
 // TESTS
 // ---------------------------
 
-describe("🧩 PedidoService", () => {
+describe("PedidoService", () => {
   // -----------------------
   // buscarTodos
   // -----------------------

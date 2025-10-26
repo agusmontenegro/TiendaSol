@@ -1,0 +1,33 @@
+main{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-section {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.profile-container{
+    display: flex;
+    align-items: center;
+    border-bottom: black solid 2px;
+    padding-bottom: 10px;
+}
+
+#profile-icon{
+    font-size: 180px;
+}
+
+.profile-container > div{
+    display: flex;
+    flex-direction: column;
+    gap:5px
+}
+
+h2{
+    font-size: 40px;
+}

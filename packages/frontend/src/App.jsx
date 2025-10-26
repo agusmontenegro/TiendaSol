@@ -7,6 +7,7 @@ import Layout from "./features/layout/Layout";
 import Home from "./features/home/Home";
 import Catalogo from "./features/catalogo/Catalogo";
 import Producto from "./features/producto/Producto";
+import Perfil from "./features/perfil/Perfil";
 
 const theme = createTheme({
   palette: {
@@ -42,6 +43,10 @@ export default function App() {
               path="/catalogo"
               element={
                 <Catalogo />} />
+            <Route
+              path="/perfil/:usuarioId"
+              element={<Perfil></Perfil>}
+            ></Route>
           </Route>
         </Routes>
       </BrowserRouter>
