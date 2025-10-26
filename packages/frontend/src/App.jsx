@@ -7,6 +7,8 @@ import Layout from "./features/layout/Layout";
 import Home from "./features/home/Home";
 import Catalogo from "./features/catalogo/Catalogo";
 import Producto from "./features/producto/Producto";
+import Carrito from "./features/carrito/Carrito";
+import Notificaciones from "./features/notificacion/Notificaciones";
 
 const theme = createTheme({
   palette: {
@@ -32,16 +34,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Layout />} >
             <Route index element={<Home />} />
-            <Route
-              path="/producto/:id"
-              element={
-                <Producto />
-              }
-            />
-            <Route
-              path="/catalogo"
-              element={
-                <Catalogo />} />
+            <Route path="/producto/:id" element={<Producto />} />
+            <Route path="/catalogo" element={<Catalogo />} />
+            <Route path="carrito" element={<Carrito />} />
+            <Route path="notificaciones" element={<Notificaciones />} />
           </Route>
         </Routes>
       </BrowserRouter>
