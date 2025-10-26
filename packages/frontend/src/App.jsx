@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
-import Navbar from "./components/Navbar";
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { createTheme, ThemeProvider } from "@mui/material"
 import Layout from "./features/layout/Layout";
@@ -9,6 +8,7 @@ import Catalogo from "./features/catalogo/Catalogo";
 import Producto from "./features/producto/Producto";
 import Carrito from "./features/carrito/Carrito";
 import Notificaciones from "./features/notificacion/Notificaciones";
+import Login from "./features/login/Login";
 
 const theme = createTheme({
   palette: {
@@ -19,8 +19,6 @@ const theme = createTheme({
 })
 
 export default function App() {
-  const [message, setMessage] = useState("");
-
   useEffect(() => {
     fetch("http://localhost:8000/categorias")
       .then((response) => response.json())
@@ -33,11 +31,12 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout />} >
-            <Route index element={<Home />} />
+            <Route index element={<Login />} />
             <Route path="/producto/:id" element={<Producto />} />
             <Route path="/catalogo" element={<Catalogo />} />
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/notificaciones" element={<Notificaciones />} />
+            <Route path="/login" element={<Login />} />
           </Route>
         </Routes>
       </BrowserRouter>
