@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './Carrito.css';
 import ToastNotification from '../../components/notificacion/ToastNotificacion.jsx';
 
@@ -7,7 +7,7 @@ export default function Carrito() {
     const [productos, setProductos] = useState([
         {
             id: 1,
-            nombre: 'Remera Negra',
+            nombre: 'Auriculares',
             precio: 1000,
             cantidad: 2,
             imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_883790-MLA95352735327_102025-I.webp'
@@ -21,21 +21,21 @@ export default function Carrito() {
         },
         {
             id: 3,
-            nombre: 'Campera Adidas',
+            nombre: 'Reloj Smart',
             precio: 15999,
             cantidad: 3,
             imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_772197-MLA92488390817_092025-P.webp'
         },
         {
             id: 4,
-            nombre: 'Gorra Puma',
+            nombre: 'Reloj Smart Samsung',
             precio: 4999,
             cantidad: 1,
             imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_697643-MLA94915192520_102025-P.webp'
         },
         {
             id: 5,
-            nombre: 'Buzo Oversize',
+            nombre: 'Reloj SH Smart',
             precio: 8999,
             cantidad: 2,
             imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_817948-MLA89459851503_082025-P.webp'
@@ -44,8 +44,29 @@ export default function Carrito() {
 
     const [codigo, setCodigo] = useState('');
     const [descuento, setDescuento] = useState(0);
-    const [mostrarToast, setMostrarToast] = useState(false);
+    const [notificaciones, setNotificaciones] = useState([]);
 
+
+    useEffect(() => {
+        const intervalo = setInterval(() => {
+            const nueva = {
+                id: Date.now(),
+                mensaje: "Te llegó una nueva notificación",
+                tipo: "info"
+            };
+
+            setNotificaciones(prev => {
+                const actualizadas = [...prev, nueva];
+                return actualizadas.slice(-10);
+            });
+
+            setTimeout(() => {
+                setNotificaciones(prev => prev.filter(n => n.id !== nueva.id));
+            }, 3000);
+        }, 10000);
+
+        return () => clearInterval(intervalo);
+    }, []);
 
     const actualizarCantidad = (id, delta) => {
         setProductos(prev =>
@@ -59,8 +80,6 @@ export default function Carrito() {
 
     const eliminarProducto = (id) => {
         setProductos(prev => prev.filter(p => p.id !== id));
-        setMostrarToast(true);
-        setTimeout(() => setMostrarToast(false), 3000);
     };
 
     const aplicarDescuento = () => {
@@ -154,15 +173,19 @@ export default function Carrito() {
                 <button className="comprar-btn">Comprar</button>
             </div>
 
-            {
-                mostrarToast && (
+            <div className="toast-container">
+                {notificaciones.map(n => (
                     <ToastNotification
-                        mensaje="Producto eliminado"
-                        tipo="success"
-                        onClose={() => setMostrarToast(false)}
+                        key={n.id}
+                        mensaje={n.mensaje}
+                        tipo={n.tipo}
+                        onClose={() =>
+                            setNotificaciones(prev => prev.filter(item => item.id !== n.id))
+                        }
                     />
-                )
-            }
+                ))}
+            </div>
+
 
         </div>
     );
