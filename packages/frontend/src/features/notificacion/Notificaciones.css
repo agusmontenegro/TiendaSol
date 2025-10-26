@@ -1,0 +1,28 @@
+.notificaciones-layout {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+}
+
+.notificaciones-layout ul {
+    list-style: none;
+    padding: 0;
+}
+
+.notificaciones-layout li {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.no-leida {
+    font-weight: bold;
+}
+
+.leida {
+    color: #777;
+}

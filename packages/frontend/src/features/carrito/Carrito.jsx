@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import './Carrito.css';
+import ToastNotification from '../../components/notificacion/ToastNotificacion.jsx';
+
 
 export default function Carrito() {
     const [productos, setProductos] = useState([
@@ -42,6 +44,8 @@ export default function Carrito() {
 
     const [codigo, setCodigo] = useState('');
     const [descuento, setDescuento] = useState(0);
+    const [mostrarToast, setMostrarToast] = useState(false);
+
 
     const actualizarCantidad = (id, delta) => {
         setProductos(prev =>
@@ -55,6 +59,8 @@ export default function Carrito() {
 
     const eliminarProducto = (id) => {
         setProductos(prev => prev.filter(p => p.id !== id));
+        setMostrarToast(true);
+        setTimeout(() => setMostrarToast(false), 3000);
     };
 
     const aplicarDescuento = () => {
@@ -68,6 +74,7 @@ export default function Carrito() {
 
     const subtotal = productos.reduce((acc, p) => acc + p.precio * p.cantidad, 0);
     const total = subtotal - subtotal * descuento;
+
 
     return (
         <div className="carrito-layout">
@@ -146,6 +153,16 @@ export default function Carrito() {
 
                 <button className="comprar-btn">Comprar</button>
             </div>
+
+            {
+                mostrarToast && (
+                    <ToastNotification
+                        mensaje="Producto eliminado"
+                        tipo="success"
+                        onClose={() => setMostrarToast(false)}
+                    />
+                )
+            }
 
         </div>
     );
