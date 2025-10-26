@@ -155,7 +155,7 @@ body {
 }
 
 .codigo-descuento button {
-    background-color: #3483FA;
+    background-color: #424242;
     color: white;
     border: none;
     padding: 10px 16px;
@@ -166,7 +166,7 @@ body {
 }
 
 .codigo-descuento button:hover {
-    background-color: #2968c8;
+    background-color: #000000;
 }
 
 .codigo-descuento button:active {
@@ -174,7 +174,7 @@ body {
 }
 
 .comprar-btn {
-    background-color: #00a650;
+    background-color: #005472;
     color: white;
     padding: 14px;
     border: none;
@@ -188,7 +188,7 @@ body {
 }
 
 .comprar-btn:hover {
-    background-color: #00914a;
+    background-color: #001e29;
 }
 
 .comprar-btn:active {

@@ -36,8 +36,8 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="/producto/:id" element={<Producto />} />
             <Route path="/catalogo" element={<Catalogo />} />
-            <Route path="carrito" element={<Carrito />} />
-            <Route path="notificaciones" element={<Notificaciones />} />
+            <Route path="/carrito" element={<Carrito />} />
+            <Route path="/notificaciones" element={<Notificaciones />} />
           </Route>
         </Routes>
       </BrowserRouter>
