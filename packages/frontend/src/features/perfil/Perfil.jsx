@@ -1,5 +1,6 @@
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import HistorialPedidos from "../../components/HistorialPedidos"
+import React from 'react';
 import "./Perfil.css"
 
 
@@ -70,20 +71,20 @@ const pedidos = [
 
 
 
-export default function Perfil() {
-  return (
-    <main>
-      <section className='profile-section'>
-        <h2>Perfil</h2>
-        <div className="profile-container">
-          <AccountCircleIcon id='profile-icon'></AccountCircleIcon>
-          <div>
-            <span><strong>Usuario:</strong> usuarioHardcodeado</span>
-            <span><strong>Email:</strong> usuarioHardcodeado@gmail.com</span>
-          </div>
-        </div>
-        <HistorialPedidos pedidos={pedidos} />
-      </section>
+export default function Perfil(){
+    return (
+        <main className='profile-main'>
+            <section className='profile-section'>
+                <h2>Perfil</h2>
+                <div className="profile-container">
+                    <AccountCircleIcon id='profile-icon'></AccountCircleIcon>
+                    <div>
+                        <span><strong>Usuario:</strong> usuarioHardcodeado</span>
+                        <span><strong>Email:</strong> usuarioHardcodeado@gmail.com</span>
+                    </div>
+                </div>
+                <HistorialPedidos pedidos={pedidos}/>
+            </section>
 
     </main>)
 }

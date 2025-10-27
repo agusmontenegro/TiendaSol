@@ -32,9 +32,12 @@ export default function Navbar() {
           <h1 className="logo-text">Tienda Sol</h1>
         </Link>
         <div>
-          <div className="link-no-style" onClick={handleClickNotificaciones}>
+          <div
+            className="link-no-style notification-icon"
+            onClick={handleClickNotificaciones}>
             <Badge badgeContent={contador} color="error">
               <NotificationsIcon fontSize="large" />
+              <span className="tooltip">Ver notificaciones</span>
             </Badge>
           </div>
           <Link className="link-no-style" to={"/carrito"}>

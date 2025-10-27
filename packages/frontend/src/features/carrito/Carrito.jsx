@@ -1,17 +1,28 @@
 import { useState, useEffect, useRef } from 'react';
 import './Carrito.css';
-import { products } from '../../mockdata/products.js'
+import { products } from '../../mockdata/products.js';
+import Spinner from '../../components/spinner/Spinner.jsx';
+import CarritoItems from '../../components/carrito/items/Items.jsx';
+import CarritoSummary from '../../components/carrito/summary/Summary.jsx';
 
 export default function Carrito() {
     const [productos, setProductos] = useState(products);
     const [codigo, setCodigo] = useState('');
     const [descuento, setDescuento] = useState(0);
-
-    // modal state
+    const [loading, setLoading] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState(null);
+    const [codigoValido, setCodigoValido] = useState(null);
+
+    const handleComprar = () => {
+        setLoading(true);
+        setTimeout(() => setLoading(false), 1500);
+    };
 
     const actualizarCantidad = (id, delta) => {
+        setLoading(true);
+        setTimeout(() => setLoading(false), 1500);
+
         setProductos(prev =>
             prev.map(p =>
                 p.id === id
@@ -26,15 +37,17 @@ export default function Carrito() {
     };
 
     const aplicarDescuento = () => {
-        if (codigo === 'DESCUENTO10') {
+        setLoading(true);
+        setTimeout(() => setLoading(false), 1500);
+        if (codigo === 'OK') {
             setDescuento(0.1);
+            setCodigoValido(true);
         } else {
             setDescuento(0);
-            alert('Código inválido');
+            setCodigoValido(false);
         }
     };
 
-    // ABRIR modal (reemplaza el alert)
     const mostrarInfo = (p) => {
         setSelectedProduct(p);
         setModalOpen(true);
@@ -42,7 +55,6 @@ export default function Carrito() {
 
     const cerrarModal = () => {
         setModalOpen(false);
-        // limpiamos selección después de animación (opcional)
         setTimeout(() => setSelectedProduct(null), 300);
     };
 
@@ -51,103 +63,28 @@ export default function Carrito() {
 
     return (
         <div className="carrito-layout">
-            <div className="carrito-productos">
-                <h2>Carrito de compras</h2>
-                <table className="tabla-productos">
-                    <thead>
-                        <tr>
-                            <th className="col-nombre">Producto</th>
-                            <th className="col-precio">Precio</th>
-                            <th className="col-info">Info</th>
-                            <th className="col-cantidad">Cantidad</th>
-                            <th className="col-subtotal">Subtotal</th>
-                            <th className="col-eliminar"></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {productos.map(p => (
-                            <tr key={p.id}>
-                                <td>
-                                    <div className="producto-info">
-                                        <img src={p.imagen} alt={p.nombre} className="producto-img" />
-                                        <span>{p.nombre}</span>
-                                    </div>
-                                </td>
-                                <td>${p.precio}</td>
-
-                                {/* NUEVA COLUMNA INFO */}
-                                <td>
-                                    <button
-                                        type="button"
-                                        className="btn-info"
-                                        onClick={() => mostrarInfo(p)}
-                                        title={`Ver información de ${p.nombre}`}
-                                    >
-                                        Info
-                                    </button>
-                                </td>
-
-                                <td>
-                                    <div className="cantidad-control">
-                                        <button onClick={() => actualizarCantidad(p.id, -1)}>-</button>
-                                        <span>{p.cantidad}</span>
-                                        <button onClick={() => actualizarCantidad(p.id, 1)}>+</button>
-                                    </div>
-                                </td>
-                                <td>${p.precio * p.cantidad}</td>
-                                <td className="col-eliminar">
-                                    <button className="btn-eliminar" onClick={() => eliminarProducto(p.id)}>
-                                        <i className="bi bi-trash3"></i>
-                                    </button>
-                                </td>
-
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            <div className="carrito-resumen">
-                <h3>Resumen de compra</h3>
-                <div className="resumen-divider"></div>
-                <div className="resumen-item">
-                    <span>Subtotal</span>
-                    <span>${subtotal}</span>
-                </div>
-
-                <div className="codigo-descuento">
-                    <input
-                        type="text"
-                        placeholder="¿Tenés un cupón? Usalo acá"
-                        value={codigo}
-                        onChange={(e) => setCodigo(e.target.value)}
-                    />
-                    <button onClick={aplicarDescuento}>Aplicar</button>
-                </div>
-
-                <div className="resumen-item">
-                    <span>Descuento</span>
-                    <span>${Math.round(subtotal * descuento)}</span>
-                </div>
-
-                <div className="resumen-divider"></div>
-
-                <div className="resumen-item" style={{ fontWeight: 'bold', fontSize: '18px' }}>
-                    <span>Total</span>
-                    <span>${Math.round(total)}</span>
-                </div>
-
-                <button className="comprar-btn">Comprar</button>
-            </div>
-
-            {/* PRODUCT INFO MODAL */}
+            {loading && <Spinner />}
+            <CarritoItems
+                productos={productos}
+                actualizarCantidad={actualizarCantidad}
+                eliminarProducto={eliminarProducto}
+                mostrarInfo={mostrarInfo}
+            />
+            <CarritoSummary
+                subtotal={subtotal}
+                total={total}
+                codigo={codigo}
+                setCodigo={setCodigo}
+                aplicarDescuento={aplicarDescuento}
+                codigoValido={codigoValido}
+                descuento={descuento}
+                handleComprar={handleComprar}
+            />
             <ProductInfoModal open={modalOpen} product={selectedProduct} onClose={cerrarModal} />
         </div>
     );
 }
 
-/* ---------- Modal component (interno) ---------- */
 function ProductInfoModal({ open, product, onClose }) {
     const overlayRef = useRef(null);
 
@@ -197,4 +134,3 @@ function ProductInfoModal({ open, product, onClose }) {
         </div>
     );
 }
-
