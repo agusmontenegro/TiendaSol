@@ -9,7 +9,7 @@ import Perfil from "./features/perfil/Perfil";
 import Carrito from "./features/carrito/Carrito";
 import Notificaciones from "./features/notificacion/Notificaciones";
 import Login from "./features/login/Login";
-import { useEffect } from 'react';
+import React,{ useEffect } from 'react';
 import { useNotificaciones } from './components/notificacion/context/Context';
 
 const theme = createTheme({

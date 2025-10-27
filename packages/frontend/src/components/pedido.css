@@ -28,10 +28,10 @@
     color: black;
     background-color: white;
     border-radius: 10px;
-    padding: 20px;          /* Espaciado interno */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), /* Sombra principal */
-              0 1px 3px rgba(0, 0, 0, 0.08); /* Sombra secundaria más suave */
-    transition: box-shadow 0.3s ease; /* Animación al hover */
+    padding: 20px;          
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 
+              0 1px 3px rgba(0, 0, 0, 0.08); 
+    transition: box-shadow 0.3s ease;
 }
 
 .pedido:hover {

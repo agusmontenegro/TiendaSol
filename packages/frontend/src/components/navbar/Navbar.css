@@ -34,10 +34,9 @@ header > div {
   text-decoration: none;
 }
 
-/* Tooltip oculto por defecto */
 .profile-icon .tooltip, .notification-icon .tooltip {
   position: absolute;
-  bottom: -35px;               /* debajo del icono */
+  bottom: -35px;               
   left: 50%;
   transform: translateX(-50%) translateY(5px);
   background-color: rgba(0, 0, 0, 0.9);
@@ -52,7 +51,6 @@ header > div {
   z-index: 10;
 }
 
-/* Tooltip visible al hacer hover */
 .profile-icon:hover .tooltip, .notification-icon:hover .tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
@@ -64,14 +62,13 @@ header > div {
   }
 
   .logo-text {
-    font-size: 40px; /* antes era 70px */
+    font-size: 40px; 
   }
 
   header > div {
-    gap: 15px; /* reducimos espacio entre íconos */
+    gap: 15px; 
   }
 
-  /* Opcional: reducimos tamaño de iconos */
   .MuiSvgIcon-root {
     font-size: 1.8rem !important;
   }
@@ -79,7 +76,7 @@ header > div {
 
 @media (max-width: 480px) {
   header {
-    flex-wrap: wrap; /* si no entra todo en línea */
+    flex-wrap: wrap; 
     justify-content: center;
     padding: 10px;
   }
@@ -96,7 +93,7 @@ header > div {
   }
 
   .profile-icon .tooltip {
-    display: none; /* tooltip puede molestar en mobile */
+    display: none;
   }
 }
 

@@ -16,7 +16,6 @@
   gap: 30px;
 }
 
-/* En pantallas anchas centramos el contenido */
 @media (min-width: 900px) {
   .pedidos-container {
     align-items: stretch;
