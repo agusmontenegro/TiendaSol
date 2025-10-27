@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Imperial+Script&display=swap');
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 30px;
+  margin: 0;
+  background: #1c1c1c;
+  color: white;
+}
+header {
+  overflow: visible;
+}
+
+
+header > div {
+  display: flex;
+  gap: 30px;
+}
+
+.logo-text {
+  font-family: 'Imperial Script', cursive;
+  font-size: 70px;
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-icon {
+  position: relative;
+  display: inline-block;
+  color: white;
+  text-decoration: none;
+}
+
+/* Tooltip oculto por defecto */
+.profile-icon .tooltip {
+  position: absolute;
+  bottom: -35px;               /* debajo del icono */
+  left: 50%;
+  transform: translateX(-50%) translateY(5px);
+  background-color: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 10;
+}
+
+/* Tooltip visible al hacer hover */
+.profile-icon:hover .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 768px) {
+  header {
+    padding: 0 15px;
+  }
+
+  .logo-text {
+    font-size: 40px; /* antes era 70px */
+  }
+
+  header > div {
+    gap: 15px; /* reducimos espacio entre íconos */
+  }
+
+  /* Opcional: reducimos tamaño de iconos */
+  .MuiSvgIcon-root {
+    font-size: 1.8rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    flex-wrap: wrap; /* si no entra todo en línea */
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .logo-text {
+    font-size: 32px;
+    text-align: center;
+    width: 100%;
+    margin: 5px 0;
+  }
+
+  header > div {
+    gap: 10px;
+  }
+
+  .profile-icon .tooltip {
+    display: none; /* tooltip puede molestar en mobile */
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .logo-text {
+    flex: 1;
+    text-align: center;
+  }
+}

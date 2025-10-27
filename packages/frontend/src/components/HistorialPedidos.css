@@ -1,0 +1,24 @@
+.historial-container {
+  font-family: 'Poppins', sans-serif;
+  width: 100%;
+  margin-top: 25px;
+}
+
+.historial-container h3 {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.pedidos-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+/* En pantallas anchas centramos el contenido */
+@media (min-width: 900px) {
+  .pedidos-container {
+    align-items: stretch;
+  }
+}

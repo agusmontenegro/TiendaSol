@@ -5,7 +5,7 @@ import { CampoRequerido } from "../../errors/campoRequerido.js";
 import { FormatoInvalido } from "../../errors/formatoInvalido.js";
 import { TransicionInvalida } from "../../errors/transicionInvalida.js";
 
-// 🔹 Mocks auxiliares
+// Mocks auxiliares
 const mockDireccion = {
   getCalle: () => "Calle Falsa",
   getAltura: () => "123",
@@ -27,7 +27,7 @@ const mockItem = (producto = mockProducto(), cantidad = 1, subTotal = 100) => ({
   getDetalle: () => `detalle`,
 });
 
-describe("🧩 Dominio - Pedido", () => {
+describe("Dominio - Pedido", () => {
   // -----------------------
   // CREACIÓN Y CONSTRUCTOR
   // -----------------------
