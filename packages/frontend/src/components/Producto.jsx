@@ -43,7 +43,7 @@ export default function Producto({ producto }) {
       </Box>
       <img
         style={{ aspectRatio: 1, width: "100%" }}
-        src="https://placehold.co/350"
+        src="https://via.placeholder.com/600/d32776"
         alt="Product Image"
       />
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
