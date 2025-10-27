@@ -17,7 +17,7 @@ export default function Sidebar({setShowSidebar}) {
         <ul>
            <li><Link className="link-no-style" to={"/"}>Inicio</Link></li> 
            <li><Link className="link-no-style" to={"/catalogo"}>Catalogo</Link></li>
-           <li><Link className="link-no-style">Carrito</Link></li> 
+           <li><Link className="link-no-style" to={"/carrito"}>Carrito</Link></li> 
            <li><Link className="link-no-style">Sobre nosotros</Link></li>
         </ul>
 

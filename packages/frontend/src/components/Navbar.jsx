@@ -19,8 +19,11 @@ export default function Navbar() {
             ></DensityMediumIcon>
             <Link to={"/"} className='link-no-style'><h1 className='logo-text'>Tienda Sol</h1></Link>
             <div>
-                <Link className='link-no-style'>
-                    <NotificationsIcon fontSize='large'></NotificationsIcon>   
+                <Link className='link-no-style' to={"/notificaciones"}>
+                    <div className='notification-icon'>
+                        <NotificationsIcon fontSize='large'></NotificationsIcon>   
+                        <span className="tooltip">Ver notificaciones</span>
+                    </div>
                 </Link>
                 <Link className='link-no-style' to={"/perfil/1"}>
                     <div className='profile-icon'>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import './Notificaciones.css';
 
 export default function Notificaciones() {
@@ -22,7 +22,7 @@ export default function Notificaciones() {
                     <li key={n.id} className={n.leida ? "leida" : "no-leida"}>
                         <span>{n.texto}</span>
                         {!n.leida && (
-                            <button onClick={() => marcarComoLeida(n.id)}>Marcar como leída</button>
+                            <button className='markAsRead-btn' onClick={() => marcarComoLeida(n.id)}>Marcar como leída</button>
                         )}
                     </li>
                 ))}

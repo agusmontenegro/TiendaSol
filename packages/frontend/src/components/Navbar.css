@@ -27,7 +27,7 @@ header > div {
   padding: 0;
 }
 
-.profile-icon {
+.profile-icon, .notification-icon {
   position: relative;
   display: inline-block;
   color: white;
@@ -35,7 +35,7 @@ header > div {
 }
 
 /* Tooltip oculto por defecto */
-.profile-icon .tooltip {
+.profile-icon .tooltip, .notification-icon .tooltip {
   position: absolute;
   bottom: -35px;               /* debajo del icono */
   left: 50%;
@@ -53,7 +53,7 @@ header > div {
 }
 
 /* Tooltip visible al hacer hover */
-.profile-icon:hover .tooltip {
+.profile-icon:hover .tooltip, .notification-icon:hover .tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }

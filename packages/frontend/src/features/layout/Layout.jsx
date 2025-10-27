@@ -4,13 +4,16 @@ import { Outlet } from "react-router";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from '../../components/Footer.jsx';
 
-export default function Layout(params) {
+import "./Layout.css"
+
+export default function Layout() {
     return (
-        <>
+        <div className="layout-container">
             <Navbar />
-            <Outlet />
+            <main className="layout-content">
+                <Outlet />
+            </main>
             <Footer />
-        </>
+        </div>
     )
 }
-

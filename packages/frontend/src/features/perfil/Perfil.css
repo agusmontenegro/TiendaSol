@@ -1,4 +1,4 @@
-main {
+.profile-main{
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,7 +10,7 @@ main {
   flex-direction: column;
   justify-content: center;
   width: 100%;
-  max-width: 1200px; /* límite de ancho para pantallas grandes */
+  max-width: 1300px; /* límite de ancho para pantallas grandes */
 }
 
 .profile-container {

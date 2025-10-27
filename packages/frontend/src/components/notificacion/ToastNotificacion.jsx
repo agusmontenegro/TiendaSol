@@ -1,5 +1,5 @@
 import './ToastNotificacion.css';
-import { useNavigate } from 'react-router-dom';
+import React, { useNavigate } from 'react-router-dom';
 
 export default function ToastNotification({ mensaje, tipo = "info", onClose }) {
     const navigate = useNavigate();

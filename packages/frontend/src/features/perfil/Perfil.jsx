@@ -73,7 +73,7 @@ const pedidos = [
 
 export default function Perfil(){
     return (
-        <main>
+        <main className='profile-main'>
             <section className='profile-section'>
                 <h2>Perfil</h2>
                 <div className="profile-container">

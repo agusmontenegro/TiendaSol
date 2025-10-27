@@ -26,3 +26,18 @@
 .leida {
     color: #777;
 }
+
+.markAsRead-btn{
+    border: 1px solid transparent;
+    background-color: #005472;
+    color: white;
+    padding: 0.6rem;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.markAsRead-btn:hover{
+    background-color: white;
+    border-color: #005472;
+    color: #005472;
+}

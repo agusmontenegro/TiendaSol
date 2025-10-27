@@ -17,7 +17,7 @@ export default function Footer() {
                 <strong>Ecommerce</strong>
                 <Link className="link-no-style" to={"/"}> <span>Incio</span></Link>
                 <Link className="link-no-style" to={"/catalogo"}> <span>Catalogo</span></Link>
-                <Link className="link-no-style" > <span>Carrito</span></Link>
+                <Link className="link-no-style" to={"/carrito"} > <span>Carrito</span></Link>
             </section>
             <section>
                 <strong>Informacion</strong>
