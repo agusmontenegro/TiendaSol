@@ -1,6 +1,7 @@
-import { Link } from 'react-router';
-import "./Sidebar.css"
-import CloseIcon from '@mui/icons-material/Close';
+import React from "react";
+import { Link } from "react-router";
+import "./Sidebar.css";
+import CloseIcon from "@mui/icons-material/Close";
 
 export default function Sidebar({ setShowSidebar }) {
   return (
@@ -37,6 +38,7 @@ export default function Sidebar({ setShowSidebar }) {
           <li>
             <Link
               className="link-no-style"
+              to={"/nosotros"}
               onClick={() => setShowSidebar(false)}>
               Sobre nosotros
             </Link>

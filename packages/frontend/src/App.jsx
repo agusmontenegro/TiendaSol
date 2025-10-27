@@ -9,8 +9,9 @@ import Perfil from "./features/perfil/Perfil";
 import Carrito from "./features/carrito/Carrito";
 import Notificaciones from "./features/notificacion/Notificaciones";
 import Login from "./features/login/Login";
-import React,{ useEffect } from 'react';
-import { useNotificaciones } from './components/notificacion/context/Context';
+import React, { useEffect } from "react";
+import { useNotificaciones } from "./components/notificacion/context/Context";
+import Nosotros from "./features/nosotros/Nosotros";
 
 const theme = createTheme({
   palette: {
@@ -21,7 +22,6 @@ const theme = createTheme({
 });
 
 export default function App() {
-
   const { agregarNotificacion } = useNotificaciones();
 
   useEffect(() => {
@@ -44,7 +44,10 @@ export default function App() {
             <Route path="/catalogo/:vendedorId" element={<Catalogo />} />
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/notificaciones" element={<Notificaciones />} />
-            <Route path="/perfil/:usuarioId" element={<Perfil></Perfil>}></Route>
+            <Route path="/nosotros" element={<Nosotros />} />
+            <Route
+              path="/perfil/:usuarioId"
+              element={<Perfil></Perfil>}></Route>
           </Route>
         </Routes>
       </BrowserRouter>

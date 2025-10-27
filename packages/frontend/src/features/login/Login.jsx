@@ -1,7 +1,8 @@
 import './Login.css';
-import  React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../../components/spinner/Spinner.jsx';
+import { Link } from 'react-router-dom';
 
 export default function Login() {
     const [usuario, setUsuario] = useState('');
@@ -24,7 +25,10 @@ export default function Login() {
         <div className="login-container">
             {loading && <Spinner />}
             <div className="login-card">
-                <h2>Iniciar sesión</h2>
+                <Link to="/" className="login-logo-link">
+                    <h1 className="logo-text">Tienda Sol</h1>
+                </Link>
+                <h2>Aprovechá todos los beneficios ingresando a nuestra web</h2>
                 <input
                     type="text"
                     placeholder="Correo electrónico o usuario"
