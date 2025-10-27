@@ -1,4 +1,6 @@
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
 }
@@ -6,9 +8,9 @@ html, body, #root {
 .layout-container {
   display: flex;
   flex-direction: column;
-  min-height: 100vh; /* altura completa de la pantalla */
+  min-height: 100vh;
 }
 
 .layout-content {
-  flex: 1; /* ocupa todo el espacio restante */
+  flex: 1;
 }
