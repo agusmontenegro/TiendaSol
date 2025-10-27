@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 
 import React, { useState, useEffect } from 'react';
-=======
-import { useState, useEffect, useRef } from 'react';
->>>>>>> 6fac80a1a328d43e364192b90b4f6aded92ee9e1
 import './Carrito.css';
 import { products } from '../../mockdata/products.js'
 

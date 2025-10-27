@@ -17,11 +17,7 @@ export default function Footer() {
                 <strong>Ecommerce</strong>
                 <Link className="link-no-style" to={"/"}> <span>Inicio</span></Link>
                 <Link className="link-no-style" to={"/catalogo"}> <span>Catalogo</span></Link>
-<<<<<<< HEAD:packages/frontend/src/components/Footer.jsx
                 <Link className="link-no-style" to={"/carrito"} > <span>Carrito</span></Link>
-=======
-                <Link className="link-no-style" to={"/carrito"}> <span>Carrito</span></Link>
->>>>>>> 6fac80a1a328d43e364192b90b4f6aded92ee9e1:packages/frontend/src/components/footer/Footer.jsx
             </section>
             <section>
                 <strong>Informacion</strong>
