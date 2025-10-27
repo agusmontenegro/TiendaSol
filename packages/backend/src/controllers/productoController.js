@@ -34,12 +34,16 @@ export class ProductoController {
   }
 
   async buscarTodos(req, res) {
-    const { page = 1, limit = 10 } = req.query;
-    const filtros = req.query;
+    const { page = 1, limit = 10, categorias, ...filtros } = req.query;
+    const arrayCats = categorias
+      ? Array.isArray(categorias)
+        ? categorias
+        : [categorias]
+      : undefined;
     const productosPaginados = await this.productoService.buscarTodos(
       page,
       limit,
-      filtros
+      { categorias: arrayCats, ...filtros }
     );
     res.status(200).json(productosPaginados);
   }
