@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { Box, Chip, Skeleton, Typography } from "@mui/material";
+import { Box, Chip, Skeleton, Stack, Typography } from "@mui/material";
 import React, { useMemo } from "react";
 
 export default function Producto({ producto }) {
@@ -11,13 +11,15 @@ export default function Producto({ producto }) {
 
   return (
     <Box width={"100%"} sx={{ aspectRatio: 1, position: "relative" }}>
-      <Box
+      <Stack
+        direction={"row"}
+        gap={1}
         sx={{
           color: "black",
           fontSize: "18px",
           position: "absolute",
-          top: 5,
-          left: 5,
+          top: 10,
+          left: 10,
         }}>
         {producto.categorias.slice(0, 2).map((categoria) => (
           <Chip
@@ -40,7 +42,7 @@ export default function Producto({ producto }) {
             }}
           />
         )}
-      </Box>
+      </Stack>
       <img
         style={{ aspectRatio: 1, width: "100%" }}
         src="https://placehold.co/350"
@@ -52,14 +54,14 @@ export default function Producto({ producto }) {
             sx={{
               display: "flex",
               justifyContent: "space-between",
-
-              backgroundColor: "white",
               alignItems: "center",
             }}>
-            <Typography sx={{ color: "black", fontSize: "18px" }}>
+            <Typography
+              sx={{ color: "black", maxWidth: "75%", fontSize: "18px" }}>
               {producto.titulo}
             </Typography>
-            <Typography sx={{ fontWeight: 600, fontSize: "18px" }}>
+            <Typography
+              sx={{ fontWeight: 600, maxWidth: "25%", fontSize: "18px" }}>
               {moneda} {producto.precio}
             </Typography>
           </Box>
