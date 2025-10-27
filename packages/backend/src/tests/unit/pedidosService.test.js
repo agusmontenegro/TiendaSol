@@ -6,9 +6,6 @@ import { PermisoDenegado } from "../../errors/permisoDenegado.js";
 import { RecursoNoExistente } from "../../errors/recursoNoExistente.js";
 import { jest } from "@jest/globals";
 
-// ---------------------------
-// Mocks comunes
-// ---------------------------
 const mockPedidoRepository = {
   buscarPorPagina: jest.fn(),
   contarTodos: jest.fn(),
@@ -36,9 +33,6 @@ const mockProductoService = {
   actualizarStock: jest.fn(),
 };
 
-// ---------------------------
-// Instancia del service
-// ---------------------------
 let pedidoService;
 
 beforeEach(() => {
@@ -51,14 +45,9 @@ beforeEach(() => {
   );
 });
 
-// ---------------------------
-// TESTS
-// ---------------------------
 
 describe("PedidoService", () => {
-  // -----------------------
-  // buscarTodos
-  // -----------------------
+
   test("buscarTodos devuelve paginación correcta", async () => {
     // Arrange
     const pedidosMock = [{ id: 1 }, { id: 2 }];
@@ -74,9 +63,6 @@ describe("PedidoService", () => {
     expect(mockPedidoRepository.buscarPorPagina).toHaveBeenCalled();
   });
 
-  // -----------------------
-  // crear
-  // -----------------------
   test("crear lanza error si faltan items", async () => {
     // Arrange
     const nuevoPedido = {
@@ -119,9 +105,6 @@ describe("PedidoService", () => {
     expect(mockNotificacionService.notificarSegunEstado).toHaveBeenCalled();
   });
 
-  // -----------------------
-  // buscarPorId
-  // -----------------------
   test("buscarPorId lanza error si el pedido no existe", async () => {
     // Arrange
     mockPedidoRepository.buscarPorId.mockResolvedValue(null);
@@ -144,9 +127,6 @@ describe("PedidoService", () => {
     expect(resultado).toEqual(pedido);
   });
 
-  // -----------------------
-  // actualizarEstado
-  // -----------------------
   test("actualizarEstado lanza error si vendedor intenta cancelar", async () => {
     // Arrange
     const pedido = new Pedido({
