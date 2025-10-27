@@ -1,11 +1,11 @@
-import React, { useState } from 'react'
-import Sidebar from "./Sidebar"
+import { useState } from 'react'
+import Sidebar from "../sidebar/Sidebar"
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DensityMediumIcon from '@mui/icons-material/DensityMedium';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { Link } from 'react-router-dom';
-import { useNotificaciones } from '../components/notificacion/Context';
+import { useNotificaciones } from '../../components/notificacion/context/Context';
 import Badge from '@mui/material/Badge';
 import { useNavigate } from 'react-router-dom';
 

@@ -1,4 +1,3 @@
-import React from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { createTheme, ThemeProvider } from "@mui/material";
@@ -11,7 +10,7 @@ import Carrito from "./features/carrito/Carrito";
 import Notificaciones from "./features/notificacion/Notificaciones";
 import Login from "./features/login/Login";
 import { useEffect } from 'react';
-import { useNotificaciones } from './components/notificacion/Context';
+import { useNotificaciones } from './components/notificacion/context/Context';
 
 const theme = createTheme({
   palette: {
@@ -37,6 +36,7 @@ export default function App() {
     <ThemeProvider theme={theme}>
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<Login />} />
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="/producto/:id" element={<Producto />} />
@@ -44,7 +44,6 @@ export default function App() {
             <Route path="/catalogo/:vendedorId" element={<Catalogo />} />
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/notificaciones" element={<Notificaciones />} />
-            <Route path="/login" element={<Login />} />
             <Route path="/perfil/:usuarioId" element={<Perfil></Perfil>}></Route>
           </Route>
         </Routes>

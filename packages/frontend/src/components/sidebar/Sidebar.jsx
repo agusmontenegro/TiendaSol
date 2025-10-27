@@ -1,7 +1,6 @@
-import React from "react";
-import { Link } from "react-router";
-import "./Sidebar.css";
-import CloseIcon from "@mui/icons-material/Close";
+import { Link } from 'react-router';
+import "./Sidebar.css"
+import CloseIcon from '@mui/icons-material/Close';
 
 export default function Sidebar({ setShowSidebar }) {
   return (
