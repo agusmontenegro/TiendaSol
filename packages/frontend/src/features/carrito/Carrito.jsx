@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, } from 'react';
 import './Carrito.css';
-import ToastNotification from '../../components/notificacion/ToastNotificacion.jsx';
 import { products } from '../../mockdata/products.js'
 
 export default function Carrito() {
@@ -8,29 +7,6 @@ export default function Carrito() {
 
     const [codigo, setCodigo] = useState('');
     const [descuento, setDescuento] = useState(0);
-    const [notificaciones, setNotificaciones] = useState([]);
-
-
-    useEffect(() => {
-        const intervalo = setInterval(() => {
-            const nueva = {
-                id: Date.now(),
-                mensaje: "Te llegó una nueva notificación",
-                tipo: "info"
-            };
-
-            setNotificaciones(prev => {
-                const actualizadas = [...prev, nueva];
-                return actualizadas.slice(-10);
-            });
-
-            setTimeout(() => {
-                setNotificaciones(prev => prev.filter(n => n.id !== nueva.id));
-            }, 3000);
-        }, 10000);
-
-        return () => clearInterval(intervalo);
-    }, []);
 
     const actualizarCantidad = (id, delta) => {
         setProductos(prev =>
@@ -62,7 +38,7 @@ export default function Carrito() {
     return (
         <div className="carrito-layout">
             <div className="carrito-productos">
-                <h2>Carrito de compras 🛒</h2>
+                <h2>Carrito de compras</h2>
                 <table className="tabla-productos">
                     <thead>
                         <tr>
@@ -136,21 +112,6 @@ export default function Carrito() {
 
                 <button className="comprar-btn">Comprar</button>
             </div>
-
-            <div className="toast-container">
-                {notificaciones.map(n => (
-                    <ToastNotification
-                        key={n.id}
-                        mensaje={n.mensaje}
-                        tipo={n.tipo}
-                        onClose={() =>
-                            setNotificaciones(prev => prev.filter(item => item.id !== n.id))
-                        }
-                    />
-                ))}
-            </div>
-
-
         </div>
     );
 }

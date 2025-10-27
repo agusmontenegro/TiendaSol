@@ -5,20 +5,20 @@ import CloseIcon from '@mui/icons-material/Close';
 
 
 
-export default function Sidebar({setShowSidebar}) {
+export default function Sidebar({ setShowSidebar }) {
 
   return (
     <aside className='sidebar-container'>
-       <CloseIcon
-        onClick={()=> setShowSidebar(false)}
+      <CloseIcon
+        onClick={() => setShowSidebar(false)}
         fontSize='large'
       ></CloseIcon>
       <nav>
         <ul>
-           <li><Link className="link-no-style" to={"/"}>Inicio</Link></li> 
-           <li><Link className="link-no-style" to={"/catalogo"}>Catalogo</Link></li>
-           <li><Link className="link-no-style">Carrito</Link></li> 
-           <li><Link className="link-no-style">Sobre nosotros</Link></li>
+          <li><Link className="link-no-style" to={"/"} onClick={() => setShowSidebar(false)}>Inicio</Link></li>
+          <li><Link className="link-no-style" to={"/catalogo"} onClick={() => setShowSidebar(false)}>Catalogo</Link></li>
+          <li><Link className="link-no-style" to={"/carrito"} onClick={() => setShowSidebar(false)}>Carrito</Link></li>
+          <li><Link className="link-no-style" onClick={() => setShowSidebar(false)}>Sobre nosotros</Link></li>
         </ul>
 
       </nav>
