@@ -16,7 +16,7 @@ export default function Login() {
         setTimeout(() => {
             setLoading(false);
             setMensaje(`Bienvenido, ${usuario || 'usuario'}`);
-            navigate('/carrito');
+            navigate('/');
         }, 1500);
     };
 
