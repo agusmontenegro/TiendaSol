@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import "./Catalogo.css";
 import React, { useMemo, useState } from "react";
 import {
@@ -265,6 +266,7 @@ export default function Catalogo() {
         </Grid>
         <Box
           width={"100%"}
+          mt={5}
           alignContent={"center"}
           justifyContent={"center"}
           display={"flex"}>
