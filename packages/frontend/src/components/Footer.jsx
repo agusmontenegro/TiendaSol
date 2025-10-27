@@ -7,7 +7,6 @@ export default function Footer() {
         <footer>
             <section>
                 <div className='logo'>
-                    <img/>
                     <span>Tienda sol</span>
                 </div>
                 <div className='copyrigth-text'>

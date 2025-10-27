@@ -1,34 +1,92 @@
 @import url('https://fonts.googleapis.com/css2?family=Imperial+Script&display=swap');
 
-
-footer{
-    background-color: #005472;
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    height: 18vh;
-    padding: 20px;
-    margin-top: 20px;
-    color:white
+footer {
+  background-color: #005472;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-evenly;
+  flex-wrap: wrap; /* permite que las secciones bajen */
+  padding: 30px 20px;
+  color: white;
+  gap: 40px;
+  text-align: left;
+  margin-top: 30px;
 }
 
-footer > section{
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+/* Cada sección del footer */
+footer > section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 180px;
 }
 
+/* Logo grande */
 .logo {
-    font-family: "Imperial Script", cursive;
+  font-family: "Imperial Script", cursive;
   font-weight: 400;
-  font-style: normal;
   font-size: 80px;
   display: flex;
-
+  justify-content: center;
 }
 
+/* Texto de copyright */
+.copyrigth-text {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  text-align: center;
+}
+
+/* Títulos de sección */
+footer strong {
+  font-size: 1.1rem;
+}
+
+/* Links */
 .link-no-style {
   all: unset;
   cursor: pointer;
   display: inline;
+  transition: color 0.3s ease;
+}
+
+.link-no-style:hover span {
+  text-decoration: underline;
+}
+
+/* 📱 RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+  footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 25px;
+    height: auto;
+  }
+
+  footer > section {
+    align-items: center;
+  }
+
+  .logo {
+    font-size: 60px;
+  }
+
+  .copyrigth-text {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 500px) {
+  .logo {
+    font-size: 50px;
+  }
+
+  footer strong {
+    font-size: 1rem;
+  }
+
+  .link-no-style span {
+    font-size: 0.9rem;
+  }
 }
