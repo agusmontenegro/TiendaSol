@@ -65,8 +65,9 @@ const FilterChip = ({ label, onDelete, ...props }) => (
   />
 );
 
-const AddFilterButton = ({ onClick }) => (
+const AddFilterButton = ({ onClick, ariaLabel }) => (
   <Button
+    aria-label={ariaLabel}
     variant="outlined"
     size="small"
     onClick={onClick}
@@ -95,7 +96,7 @@ const FiltrosIniciales = {
   termino: undefined,
   categorias: [],
   page: 1,
-  limit: 10,
+  limit: 8,
 };
 
 export default function Catalogo() {
@@ -218,7 +219,10 @@ export default function Catalogo() {
                 }
               />
             )}
-            <AddFilterButton onClick={() => filtrosModal.open()} />
+            <AddFilterButton
+              ariaLabel={"Agregar Filtro"}
+              onClick={() => filtrosModal.open()}
+            />
           </Stack>
 
           <Stack direction="row" spacing={1} alignItems="center">
@@ -229,7 +233,10 @@ export default function Catalogo() {
               Ordenar por:
             </Typography>
             <FilterChip label={ordenamientos[ordenamiento].label} />
-            <AddFilterButton onClick={() => ordenModal.open()} />
+            <AddFilterButton
+              ariaLabel={"Cambiar Ordenamiento"}
+              onClick={() => ordenModal.open()}
+            />
           </Stack>
         </Box>
         <Box sx={{ borderBottom: 1, borderColor: "grey.300", my: 2 }} />
