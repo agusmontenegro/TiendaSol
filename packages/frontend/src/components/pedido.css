@@ -1,0 +1,85 @@
+.pedido {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 20px;
+  color: black;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1),
+              0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+  width: 100%;
+}
+
+.pedido:hover {
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15),
+              0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.pedido > button {
+  border: none;
+  background-color: #005472;.pedido{
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    height: 40px;
+    padding: 10px;
+    color: black;
+    background-color: white;
+    border-radius: 10px;
+    padding: 20px;          /* Espaciado interno */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), /* Sombra principal */
+              0 1px 3px rgba(0, 0, 0, 0.08); /* Sombra secundaria más suave */
+    transition: box-shadow 0.3s ease; /* Animación al hover */
+}
+
+.pedido:hover {
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15),
+              0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.pedido > button{
+  border: none;
+  background-color: #005472;
+  border-radius: 10px;
+  color: white;
+  padding: 10px;
+  font-weight: bold;
+}
+
+.pedido > button:hover{
+  background-color: white;
+  color:#005472;
+  border: 1px solid  #005472
+}
+
+  border-radius: 10px;
+  color: white;
+  padding: 10px 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pedido > button:hover {
+  background-color: white;
+  color: #005472;
+  border: 1px solid #005472;
+}
+
+
+
+@media (max-width: 800px) {
+  .pedido {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 10px;
+    padding: 15px;
+  }
+
+  .pedido > button {
+    align-self: center;
+    width: 100%;
+  }
+}
