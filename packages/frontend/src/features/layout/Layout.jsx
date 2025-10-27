@@ -1,8 +1,8 @@
 import { Outlet } from 'react-router';
-import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
-import ToastNotificacion from '../../components/notificacion/ToastNotificacion';
-import { useNotificaciones } from '../../components/notificacion/Context';
+import Navbar from '../../components/navbar/Navbar';
+import Footer from '../../components/footer/Footer';
+import ToastNotificacion from '../../components/notificacion/toast/Toast';
+import { useNotificaciones } from '../../components/notificacion/context/Context';
 
 export default function Layout() {
     const { notificaciones, ocultarToast } = useNotificaciones();
