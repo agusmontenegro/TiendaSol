@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Carrito.css';
 import { products } from '../../mockdata/products.js'
 import Spinner from '../../components/spinner/Spinner.jsx';

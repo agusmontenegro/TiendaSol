@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import Sidebar from "../sidebar/Sidebar"
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
@@ -31,9 +31,10 @@ export default function Navbar() {
                 ></DensityMediumIcon>
                 <Link to={"/"} className='link-no-style'><h1 className='logo-text'>Tienda Sol</h1></Link>
                 <div>
-                    <div className='link-no-style' onClick={handleClickNotificaciones}>
+                    <div className='link-no-style notification-icon'  onClick={handleClickNotificaciones}>
                         <Badge badgeContent={contador} color="error">
                             <NotificationsIcon fontSize="large" />
+                            <span className="tooltip">Ver notificaciones</span>
                         </Badge>
                     </div>
                     <Link className='link-no-style' to={"/carrito"}>
