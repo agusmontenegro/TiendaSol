@@ -15,9 +15,9 @@ export default function Login() {
         setMensaje('');
         setTimeout(() => {
             setLoading(false);
-            setMensaje(`Bienvenido, ${usuario || 'usuario'} 👋`);
+            setMensaje(`Bienvenido, ${usuario || 'usuario'}`);
             navigate('/carrito');
-        }, 1500); // Simula carga de 1.5s
+        }, 1500);
     };
 
     return (

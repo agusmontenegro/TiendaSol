@@ -1,73 +1,20 @@
+<<<<<<< HEAD
 
 import React, { useState, useEffect } from 'react';
+=======
+import { useState, useEffect, useRef } from 'react';
+>>>>>>> 6fac80a1a328d43e364192b90b4f6aded92ee9e1
 import './Carrito.css';
-import ToastNotification from '../../components/notificacion/ToastNotificacion.jsx';
-
+import { products } from '../../mockdata/products.js'
 
 export default function Carrito() {
-    const [productos, setProductos] = useState([
-        {
-            id: 1,
-            nombre: 'Auriculares',
-            precio: 1000,
-            cantidad: 2,
-            imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_883790-MLA95352735327_102025-I.webp'
-        },
-        {
-            id: 2,
-            nombre: 'Zapatillas Nike',
-            precio: 27999,
-            cantidad: 1,
-            imagen: 'https://nikearprod.vteximg.com.br/arquivos/ids/1643309-200-200/DX4215-005_4_D_PREM.jpg'
-        },
-        {
-            id: 3,
-            nombre: 'Reloj Smart',
-            precio: 15999,
-            cantidad: 3,
-            imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_772197-MLA92488390817_092025-P.webp'
-        },
-        {
-            id: 4,
-            nombre: 'Reloj Smart Samsung',
-            precio: 4999,
-            cantidad: 1,
-            imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_697643-MLA94915192520_102025-P.webp'
-        },
-        {
-            id: 5,
-            nombre: 'Reloj SH Smart',
-            precio: 8999,
-            cantidad: 2,
-            imagen: 'https://http2.mlstatic.com/D_Q_NP_2X_817948-MLA89459851503_082025-P.webp'
-        }
-    ]);
-
+    const [productos, setProductos] = useState(products);
     const [codigo, setCodigo] = useState('');
     const [descuento, setDescuento] = useState(0);
-    const [notificaciones, setNotificaciones] = useState([]);
 
-
-    useEffect(() => {
-        const intervalo = setInterval(() => {
-            const nueva = {
-                id: Date.now(),
-                mensaje: "Te llegó una nueva notificación",
-                tipo: "info"
-            };
-
-            setNotificaciones(prev => {
-                const actualizadas = [...prev, nueva];
-                return actualizadas.slice(-10);
-            });
-
-            setTimeout(() => {
-                setNotificaciones(prev => prev.filter(n => n.id !== nueva.id));
-            }, 3000);
-        }, 10000);
-
-        return () => clearInterval(intervalo);
-    }, []);
+    // modal state
+    const [modalOpen, setModalOpen] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState(null);
 
     const actualizarCantidad = (id, delta) => {
         setProductos(prev =>
@@ -92,19 +39,31 @@ export default function Carrito() {
         }
     };
 
+    // ABRIR modal (reemplaza el alert)
+    const mostrarInfo = (p) => {
+        setSelectedProduct(p);
+        setModalOpen(true);
+    };
+
+    const cerrarModal = () => {
+        setModalOpen(false);
+        // limpiamos selección después de animación (opcional)
+        setTimeout(() => setSelectedProduct(null), 300);
+    };
+
     const subtotal = productos.reduce((acc, p) => acc + p.precio * p.cantidad, 0);
     const total = subtotal - subtotal * descuento;
-
 
     return (
         <div className="carrito-layout">
             <div className="carrito-productos">
-                <h2>Carrito de compras 🛒</h2>
+                <h2>Carrito de compras</h2>
                 <table className="tabla-productos">
                     <thead>
                         <tr>
                             <th className="col-nombre">Producto</th>
                             <th className="col-precio">Precio</th>
+                            <th className="col-info">Info</th>
                             <th className="col-cantidad">Cantidad</th>
                             <th className="col-subtotal">Subtotal</th>
                             <th className="col-eliminar"></th>
@@ -121,6 +80,19 @@ export default function Carrito() {
                                     </div>
                                 </td>
                                 <td>${p.precio}</td>
+
+                                {/* NUEVA COLUMNA INFO */}
+                                <td>
+                                    <button
+                                        type="button"
+                                        className="btn-info"
+                                        onClick={() => mostrarInfo(p)}
+                                        title={`Ver información de ${p.nombre}`}
+                                    >
+                                        Info
+                                    </button>
+                                </td>
+
                                 <td>
                                     <div className="cantidad-control">
                                         <button onClick={() => actualizarCantidad(p.id, -1)}>-</button>
@@ -161,33 +133,73 @@ export default function Carrito() {
 
                 <div className="resumen-item">
                     <span>Descuento</span>
-                    <span>${subtotal * descuento}</span>
+                    <span>${Math.round(subtotal * descuento)}</span>
                 </div>
 
                 <div className="resumen-divider"></div>
 
                 <div className="resumen-item" style={{ fontWeight: 'bold', fontSize: '18px' }}>
                     <span>Total</span>
-                    <span>${total}</span>
+                    <span>${Math.round(total)}</span>
                 </div>
 
                 <button className="comprar-btn">Comprar</button>
             </div>
 
-            <div className="toast-container">
-                {notificaciones.map(n => (
-                    <ToastNotification
-                        key={n.id}
-                        mensaje={n.mensaje}
-                        tipo={n.tipo}
-                        onClose={() =>
-                            setNotificaciones(prev => prev.filter(item => item.id !== n.id))
-                        }
-                    />
-                ))}
-            </div>
-
-
+            {/* PRODUCT INFO MODAL */}
+            <ProductInfoModal open={modalOpen} product={selectedProduct} onClose={cerrarModal} />
         </div>
     );
 }
+
+/* ---------- Modal component (interno) ---------- */
+function ProductInfoModal({ open, product, onClose }) {
+    const overlayRef = useRef(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        function handleKey(e) {
+            if (e.key === 'Escape') onClose();
+        }
+        window.addEventListener('keydown', handleKey);
+        return () => window.removeEventListener('keydown', handleKey);
+    }, [open, onClose]);
+
+    if (!open || !product) return null;
+
+    const vendedor = product.vendedor || product.seller || 'TiendaSol';
+
+    return (
+        <div className="modal-overlay" ref={overlayRef} onClick={(e) => { if (e.target === overlayRef.current) onClose(); }} role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div className="modal-card" role="document">
+                <button className="modal-close-btn" onClick={onClose} aria-label="Cerrar detalles">✕</button>
+                <div className="modal-content">
+                    <div className="modal-left">
+                        <img src={product.imagen} alt={product.nombre} className="modal-img" />
+                    </div>
+
+                    <div className="modal-right">
+                        <h3 id="modal-title" className="modal-title">{product.nombre}</h3>
+                        <p className="modal-price">${product.precio}</p>
+                        <p className="modal-seller">Vende: <strong>{vendedor}</strong></p>
+
+                        {product.descripcion && <p className="modal-desc">{product.descripcion}</p>}
+
+                        <ul className="modal-attrs">
+                            {product.sku && <li><strong>SKU:</strong> {product.sku}</li>}
+                            {typeof product.stock !== 'undefined' && <li><strong>Stock:</strong> {product.stock}</li>}
+                            {product.categoria && <li><strong>Categoría:</strong> {product.categoria}</li>}
+                        </ul>
+
+                        <div className="modal-actions">
+                            <button className="btn-primary">Ir a la ficha</button>
+                            <button className="btn-secondary" onClick={onClose}>Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
