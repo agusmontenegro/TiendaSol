@@ -15,9 +15,9 @@ export default function Footer() {
             </section>
             <section className='ecommerce-section'>
                 <strong>Ecommerce</strong>
-                <Link className="link-no-style" to={"/"}> <span>Incio</span></Link>
+                <Link className="link-no-style" to={"/"}> <span>Inicio</span></Link>
                 <Link className="link-no-style" to={"/catalogo"}> <span>Catalogo</span></Link>
-                <Link className="link-no-style" > <span>Carrito</span></Link>
+                <Link className="link-no-style" to={"/carrito"}> <span>Carrito</span></Link>
             </section>
             <section>
                 <strong>Informacion</strong>
@@ -25,7 +25,7 @@ export default function Footer() {
                 <Link className="link-no-style" > <span>Sobre nosotros</span></Link>
                 <Link className="link-no-style" > <span>Terminos y condiciones</span></Link>
             </section>
-     
+
         </footer>
     )
 }
