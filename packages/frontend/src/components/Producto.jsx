@@ -12,6 +12,7 @@ import {
   Button,
   IconButton,
   Grid,
+  Stack,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -34,18 +35,19 @@ export default function Producto({ producto = {} }) {
 
   return (
     <Box width={"100%"} sx={{ aspectRatio: 1, position: "relative" }}>
-      <Box
+      <Stack
+        direction={"row"}
+        gap={1}
         sx={{
           color: "black",
           fontSize: "18px",
           position: "absolute",
-          top: 5,
-          left: 5,
+          top: 10,
+          left: 10,
           display: "flex",
           gap: 0.5,
           zIndex: 2,
-        }}
-      >
+        }}>
         {(producto.categorias || []).slice(0, 2).map((categoria) => (
           <Chip
             key={`${producto._id}|${categoria._id || categoria.nombre}`}
@@ -68,8 +70,7 @@ export default function Producto({ producto = {} }) {
             }}
           />
         )}
-      </Box>
-
+      </Stack>
       <img
         style={{ aspectRatio: 1, width: "100%", objectFit: "cover" }}
         src={producto.imagen || "https://placehold.co/350"}
@@ -82,15 +83,15 @@ export default function Producto({ producto = {} }) {
             sx={{
               display: "flex",
               justifyContent: "space-between",
-              backgroundColor: "white",
               alignItems: "center",
               px: 0.5,
-            }}
-          >
-            <Typography sx={{ color: "black", fontSize: "18px" }}>
+            }}>
+            <Typography
+              sx={{ color: "black", maxWidth: "75%", fontSize: "18px" }}>
               {producto.titulo || "Sin título"}
             </Typography>
-            <Typography sx={{ fontWeight: 600, fontSize: "18px" }}>
+            <Typography
+              sx={{ fontWeight: 600, maxWidth: "25%", fontSize: "18px" }}>
               {moneda} {producto.precio ?? "-"}
             </Typography>
           </Box>
@@ -113,8 +114,7 @@ export default function Producto({ producto = {} }) {
             minWidth: 0,
           }}
           aria-haspopup="dialog"
-          aria-controls={`product-dialog-${producto._id}`}
-        >
+          aria-controls={`product-dialog-${producto._id}`}>
           Ver
         </Button>
       </Box>
@@ -146,9 +146,13 @@ function ProductDetailsDialog({ open, onClose, product = {} }) {
       maxWidth="md"
       open={open}
       onClose={onClose}
-      aria-labelledby={`product-dialog-title-${product._id}`}
-    >
-      <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      aria-labelledby={`product-dialog-title-${product._id}`}>
+      <DialogTitle
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}>
         <Typography id={`product-dialog-title-${product._id}`} variant="h6">
           {product.titulo || "Producto"}
         </Typography>
@@ -170,12 +174,15 @@ function ProductDetailsDialog({ open, onClose, product = {} }) {
                 background: "#fafafa",
                 borderRadius: 1,
                 p: 1,
-              }}
-            >
+              }}>
               <img
                 src={product.imagen || "https://placehold.co/350"}
                 alt={product.titulo || "Imagen producto"}
-                style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "100%",
+                  objectFit: "contain",
+                }}
               />
             </Box>
           </Grid>
@@ -186,8 +193,17 @@ function ProductDetailsDialog({ open, onClose, product = {} }) {
                 {product.titulo}
               </Typography>
 
-              <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 700 }}>
-                {product.moneda === "peso_arg" ? "$" : product.moneda === "dolar_usa" ? "USD" : product.moneda === "real" ? "R$" : ""}{" "}
+              <Typography
+                variant="subtitle1"
+                color="primary"
+                sx={{ fontWeight: 700 }}>
+                {product.moneda === "peso_arg"
+                  ? "$"
+                  : product.moneda === "dolar_usa"
+                    ? "USD"
+                    : product.moneda === "real"
+                      ? "R$"
+                      : ""}{" "}
                 {product.precio ?? "-"}
               </Typography>
 
@@ -200,10 +216,21 @@ function ProductDetailsDialog({ open, onClose, product = {} }) {
               </Typography>
 
               <Box component="ul" sx={{ mt: 1, pl: 2 }}>
-                {product.sku && <li><strong>SKU:</strong> {product.sku}</li>}
-                {typeof product.stock !== "undefined" && <li><strong>Stock:</strong> {product.stock}</li>}
+                {product.sku && (
+                  <li>
+                    <strong>SKU:</strong> {product.sku}
+                  </li>
+                )}
+                {typeof product.stock !== "undefined" && (
+                  <li>
+                    <strong>Stock:</strong> {product.stock}
+                  </li>
+                )}
                 {(product.categorias || []).length > 0 && (
-                  <li><strong>Categoría:</strong> {(product.categorias || []).map(c => c.nombre).join(", ")}</li>
+                  <li>
+                    <strong>Categoría:</strong>{" "}
+                    {(product.categorias || []).map((c) => c.nombre).join(", ")}
+                  </li>
                 )}
               </Box>
             </Box>
@@ -216,8 +243,7 @@ function ProductDetailsDialog({ open, onClose, product = {} }) {
           component="a"
           href={`/producto/${product._id}`}
           variant="contained"
-          color="primary"
-        >
+          color="primary">
           Ir a la ficha
         </Button>
         <Button onClick={onClose} variant="outlined">
@@ -233,11 +259,20 @@ export function ProductoSkeleton() {
   return (
     <Box
       width={"350px"}
-      sx={{ aspectRatio: 1, display: "flex", flexDirection: "column", gap: 1 }}
-    >
-      <Skeleton animation="wave" variant="rectangular" width={"100%"} height={"100%"} />
+      sx={{ aspectRatio: 1, display: "flex", flexDirection: "column", gap: 1 }}>
+      <Skeleton
+        animation="wave"
+        variant="rectangular"
+        width={"100%"}
+        height={"100%"}
+      />
       <Box sx={{}}>
-        <Skeleton animation="wave" variant="rectangular" width={"100%"} height={30} />
+        <Skeleton
+          animation="wave"
+          variant="rectangular"
+          width={"100%"}
+          height={30}
+        />
       </Box>
     </Box>
   );

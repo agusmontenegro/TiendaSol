@@ -64,7 +64,7 @@ productoSchema.statics.findRangoPrecio = function (min, max) {
 productoSchema.statics.findConStock = function () {
   return this.find().gt("stock", 0);
 };
-productoSchema.statics.findByCategory = function (categoriesIds) {
+productoSchema.statics.findByCategories = function (categoriesIds) {
   return this.find({ categorias: { $in: categoriesIds } });
 };
 productoSchema.statics.findByVendedor = function (usuarioId) {

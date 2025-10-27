@@ -66,7 +66,7 @@ export class ProductoRepository {
       queryBuilder.merge(vendedorQuery);
     }
     if (categorias && categorias.every((cat) => isValidObjectId(cat))) {
-      const categoryQuery = ProductoModel.findByCategory(categorias);
+      const categoryQuery = ProductoModel.findByCategories(categorias);
       queryBuilder.merge(categoryQuery);
     }
 
@@ -99,6 +99,9 @@ export class ProductoRepository {
         break;
       case "titulo-desc":
         objetoOrden = { titulo: -1 };
+        break;
+      case "most-recent":
+        objetoOrden = { _id: -1 };
         break;
       default:
         objetoOrden = { _id: 1 };
