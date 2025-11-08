@@ -52,7 +52,7 @@ export class ProductoRepository {
   _crearQuery(filtros) {
     const {
       vendedorId,
-      categoryId,
+      categorias,
       termino,
       activo = true,
       precioMinimo,
@@ -65,8 +65,8 @@ export class ProductoRepository {
       const vendedorQuery = ProductoModel.findByVendedor(vendedorId);
       queryBuilder.merge(vendedorQuery);
     }
-    if (categoryId && isValidObjectId(categoryId)) {
-      const categoryQuery = ProductoModel.findByCategory(categoryId);
+    if (categorias && categorias.every((cat) => isValidObjectId(cat))) {
+      const categoryQuery = ProductoModel.findByCategories(categorias);
       queryBuilder.merge(categoryQuery);
     }
 
@@ -85,11 +85,26 @@ export class ProductoRepository {
       const precioMaxQuery = ProductoModel.findPrecioMax(Number(precioMaximo));
       queryBuilder.merge(precioMaxQuery);
     }
+
     let objetoOrden = { _id: 1 };
-    if (orden && orden.campo) {
-      const direccion = orden.direccion === "desc" ? -1 : 1;
-      if (orden.campo === "precio") objetoOrden.precio = direccion;
-      // if (orden.campo === "ventas") objetoOrden.ventas = direccion;
+    switch (orden) {
+      case "precio-asc":
+        objetoOrden = { precio: 1 };
+        break;
+      case "precio-desc":
+        objetoOrden = { precio: -1 };
+        break;
+      case "titulo-asc":
+        objetoOrden = { titulo: 1 };
+        break;
+      case "titulo-desc":
+        objetoOrden = { titulo: -1 };
+        break;
+      case "most-recent":
+        objetoOrden = { _id: -1 };
+        break;
+      default:
+        objetoOrden = { _id: 1 };
     }
     return queryBuilder.sort(objetoOrden);
   }
