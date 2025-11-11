@@ -1,6 +1,7 @@
-export class FormatoInvalido extends Error {
-    constructor(parametro) {
-        super();
-        this.message = "Parámetro con formato incorrecto: " + parametro;
-    }
+import { AppError } from "./AppError.js";
+
+export class FormatoInvalido extends AppError {
+  constructor(parametro) {
+    super(`Parámetro con formato incorrecto: ${parametro}`, 400);
+  }
 }

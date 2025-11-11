@@ -4,6 +4,18 @@ export class PedidoRepository {
   async buscarPorId(pedidoId) {
     return await PedidoModel.findById(pedidoId);
   }
+  async obtenerVendedorDePedido(pedidoId) {
+    return await PedidoModel.findById(pedidoId, {
+      _id: 0,
+      "items.producto": { vendedor: 1 },
+    });
+  }
+  async obtenerCompradorDePedido(pedidoId) {
+    return await PedidoModel.findById(pedidoId, {
+      _id: 0,
+      comprador: 1,
+    });
+  }
 
   async buscarTodos(filtros) {
     const { nombre, tipo } = filtros;

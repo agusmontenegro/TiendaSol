@@ -157,7 +157,8 @@ export class Pedido {
   }
 
   setEstado(valor) {
-    if (!esEstadoValido(valor)) throw new Error(`Estado inválido: ${valor}`);
+    if (!esEstadoValido(valor))
+      throw new FormatoInvalido(`Estado inválido: ${valor}`);
     this.estado = valor;
   }
 

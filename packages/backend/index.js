@@ -1,5 +1,10 @@
 import dotenv from "dotenv";
 dotenv.config();
+
+// lo voy a poner aca para que rompa si no esta seteado
+if (!process.env.JWT_SECRET)
+  throw new Error("Falta configurar el JWT_SECRET en el .env");
+
 import cors from "cors";
 import express from "express";
 import { Server } from "./server.js";
@@ -31,6 +36,8 @@ import { CategoriaService } from "./src/services/categoriaService.js";
 import { CategoriaRepository } from "./src/models/repositories/categoriaRepository.js";
 
 import { connectDB } from "./src/utils/db/conn.js";
+import { AuthService } from "./src/services/authService.js";
+import { AuthController } from "./src/controllers/authController.js";
 
 const app = express();
 app.use(express.json());
@@ -68,6 +75,11 @@ const usuarioController = new UsuarioController(
   notificacionService
 );
 server.setController(UsuarioController, usuarioController);
+
+// Auth
+const authService = new AuthService(usuarioRepository);
+const authController = new AuthController(authService);
+server.setController(AuthController, authController);
 
 //Producto
 const productoRepository = new ProductoRepository();

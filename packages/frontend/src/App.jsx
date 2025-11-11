@@ -12,6 +12,8 @@ import Login from "./features/login/Login";
 import React, { useEffect } from "react";
 import { useNotificaciones } from "./components/notificacion/context/Context";
 import Nosotros from "./features/nosotros/Nosotros";
+import { ProtectedRoute } from "./components/routes/ProtectedRoute";
+import Register from "./features/register/Register";
 
 const theme = createTheme({
   palette: {
@@ -37,6 +39,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="/producto/:id" element={<Producto />} />
@@ -45,9 +48,12 @@ export default function App() {
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/notificaciones" element={<Notificaciones />} />
             <Route path="/nosotros" element={<Nosotros />} />
-            <Route
-              path="/perfil/:usuarioId"
-              element={<Perfil></Perfil>}></Route>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/perfil/:usuarioId" element={<Perfil />} />
+            </Route>
+          </Route>
+          <Route element={<ProtectedRoute rolesAllowed={["admin"]} />}>
+            <Route path="/dashboard" element={<Home />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1,67 +1,64 @@
 import jwt from "jsonwebtoken";
-import { v4 as uuidv4 } from "uuid";
+import { TipoUsuario } from "../models/entities/usuario/tipoUsuario.js";
+import { CredencialesInvalidas } from "../errors/credencialesInvalidas.js";
+import { UsuarioExistente } from "../errors/usuarioExistente.js";
 
 export class AuthService {
-  constructor(usuarioRepository, authRepository) {
+  constructor(usuarioRepository) {
     this.usuarioRepository = usuarioRepository;
-    this.authRepository = authRepository;
-  }
-
-  async registrar(nuevoUsuarioJSON) {
-    const usuarioExistente = await this.authRepository.buscarPorEmail(
-      nuevoUsuarioJSON.email
-    );
-    if (usuarioExistente) throw new Error("El email ya está registrado");
-
-    const nuevoUsuario = await this.usuarioRepository.crear({
-      ...nuevoUsuarioJSON,
-      tipo: nuevoUsuarioJSON.tipo || TipoUsuario.COMPRADOR,
-    });
-
-    return this.generarTokenAutenticacion(nuevoUsuario);
   }
 
   async login(email, password) {
-    const usuario = await this.authRepository.buscarPorEmailYPassword(
-      email,
-      password
-    );
-    if (!usuario) {
-      throw new Error("Credenciales inválidas");
-    }
+    const usuario =
+      await this.usuarioRepository.buscarPorEmailConPassword(email);
 
-    usuario.ultimaConexion = new Date();
-    await usuario.save();
+    if (!usuario) throw new CredencialesInvalidas();
 
-    return this.generarTokenAutenticacion(usuario);
-  }
+    const isMatch = await usuario.compararPassword(password);
+    if (!isMatch) throw new CredencialesInvalidas();
 
-  generarTokenAutenticacion(usuario) {
     const payload = {
       id: usuario._id,
-      email: usuario.email,
       tipo: usuario.tipo,
-      nombre: usuario.nombre,
     };
+    const expiresIn = process.env.JWT_EXPIRE ?? "8h";
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn,
+    });
 
-    const token = jwt.sign(
-      payload,
-      process.env.JWT_SECRET || "tu_secreto_aqui",
-      {
-        expiresIn: process.env.JWT_EXPIRES || "24h",
-      }
-    );
-
-    return {
-      token,
-      usuario: {
-        id: usuario._id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        tipo: usuario.tipo,
-      },
-    };
+    usuario.password = undefined;
+    return { usuario, token };
   }
 
-  // TODO métodos para recuperación de contraseña, etc.
+  async registrar(datosRegistro) {
+    const { nombre, email, password, telefono } = datosRegistro;
+
+    const existeUsuario = await this.usuarioRepository.existeMail(email);
+    if (existeUsuario) throw new UsuarioExistente();
+
+    const nuevoUsuarioData = {
+      nombre,
+      email,
+      password,
+      telefono,
+      tipo: TipoUsuario.COMPRADOR,
+      activo: true,
+      fechaAlta: new Date(),
+    };
+
+    const usuarioCreado = await this.usuarioRepository.crear(nuevoUsuarioData);
+
+    const payload = {
+      id: usuarioCreado._id,
+      tipo: usuarioCreado.tipo,
+    };
+    const expiresIn = process.env.JWT_EXPIRE ?? "8h";
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn,
+    });
+
+    usuarioCreado.password = undefined;
+
+    return { usuario: usuarioCreado, token };
+  }
 }
