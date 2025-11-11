@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 import { TipoUsuario } from "../entities/usuario/tipoUsuario.js";
 import { FormatoInvalido } from "../../errors/formatoInvalido.js";
 import { Usuario } from "../entities/usuario/usuario.js";
 import { esTipoUsuarioValido } from "../../utils/helpers.js";
+import { CampoInconsistente } from "../../errors/campoInconsistente.js";
 
 export const usuarioSchema = new mongoose.Schema({
   nombre: {
@@ -19,6 +21,18 @@ export const usuarioSchema = new mongoose.Schema({
       message: (props) => FormatoInvalido(props.value),
     },
   },
+  password: {
+    type: String,
+    required: true,
+    select: false, // para que no se devuelva por defecto en las consultas
+  },
+  passwordResetToken: String,
+  passwordResetExpires: Date,
+  activo: {
+    type: Boolean,
+    default: true,
+  },
+  ultimaConexion: Date,
   telefono: {
     type: String,
     required: false,
@@ -37,6 +51,23 @@ export const usuarioSchema = new mongoose.Schema({
     default: Date.now(),
   },
 });
+
+usuarioSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  if (this.password.length < 8)
+    throw new CampoInconsistente(
+      "La contraseña debe tener al menos 8 caracteres"
+    );
+
+  // salteamos la contrasenia con unas verduras y queda zarpado
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+  next();
+});
+
+usuarioSchema.methods.compararPassword = async function (passwordCandidato) {
+  return await bcrypt.compare(passwordCandidato, this.password);
+};
 
 usuarioSchema.statics.findByRol = function (rol) {
   if (!esTipoUsuarioValido(rol))

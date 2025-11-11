@@ -1,6 +1,7 @@
-export class PermisoDenegado extends Error {
-    constructor(rol, accion) {
-        super();
-        this.message = `Como ${rol} usted no posee permisos para ${accion}`
-    }
+import { AppError } from "./AppError.js";
+
+export class PermisoDenegado extends AppError {
+  constructor(rol, accion) {
+    super(`${rol} no posee permisos para ${accion}`, 403);
+  }
 }

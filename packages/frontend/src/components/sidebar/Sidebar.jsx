@@ -2,12 +2,17 @@ import React from "react";
 import { Link } from "react-router";
 import "./Sidebar.css";
 import CloseIcon from "@mui/icons-material/Close";
+import { useAuth } from "../../context/AuthContext";
+import { Typography } from "@mui/material";
 
 export default function Sidebar({ setShowSidebar }) {
+  const { user, loadingAuth, logout } = useAuth();
+
   return (
     <aside className="sidebar-container">
       <CloseIcon
         onClick={() => setShowSidebar(false)}
+        sx={{ cursor: "pointer" }}
         fontSize="large"></CloseIcon>
       <nav>
         <ul className="links-list">
@@ -43,6 +48,27 @@ export default function Sidebar({ setShowSidebar }) {
               Sobre nosotros
             </Link>
           </li>
+          {!user && !loadingAuth && (
+            <li>
+              <Link
+                className="link-no-style"
+                to={"/login"}
+                onClick={() => setShowSidebar(false)}>
+                Iniciar Sesion
+              </Link>
+            </li>
+          )}
+          {user !== null && !loadingAuth && (
+            <li>
+              <Typography
+                className="link-no-style"
+                variant="link"
+                component={"button"}
+                onClick={() => logout()}>
+                Cerrar Sesion
+              </Typography>
+            </li>
+          )}
         </ul>
       </nav>
     </aside>

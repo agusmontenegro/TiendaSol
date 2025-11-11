@@ -1,152 +1,151 @@
 import { esMonedaValida } from "../../../utils/helpers.js";
 import { CampoRequerido } from "../../../errors/campoRequerido.js";
+import { FormatoInvalido } from "../../../errors/formatoInvalido.js";
+import { AppError } from "../../../errors/AppError.js";
 
 export class Producto {
-    constructor(productoData) {
-        if (!productoData.titulo) {
-            throw new CampoRequerido("Título")
-        }
-
-        //Suponemos que el precio y la moneda para un producto deben ser obligatorios desde el inicio. 
-        //Aunque se puede quitar tranquilamente y setear luego en otra instancia
-        if (!productoData.precio) {
-            throw new CampoRequerido("Precio")
-        }
-
-        if (!productoData.moneda) {
-            throw new CampoRequerido("Moneda")
-        }
-
-        if (!esMonedaValida(productoData.moneda.toLowerCase())) {
-            throw new Error(`Tipo de moneda es inválido: ${productoData.moneda}`);
-        }
-
-        if (!productoData.vendedor) {
-            throw new CampoRequerido("Vendedor")
-        }
-
-        this.vendedor = productoData.vendedor
-        this.titulo = productoData.titulo
-        this.descripcion = productoData.descripcion
-        this.categorias = []
-        this.precio = productoData.precio
-        this.moneda = productoData.moneda
-        this.stock = productoData.stock
-        this.fotos = []
-        this.activo = productoData.activo
+  constructor(productoData) {
+    if (!productoData.titulo) {
+      throw new CampoRequerido("Título");
     }
 
-    estaDisponible(cantidad) {
-        return cantidad <= this.stock
+    //Suponemos que el precio y la moneda para un producto deben ser obligatorios desde el inicio.
+    //Aunque se puede quitar tranquilamente y setear luego en otra instancia
+    if (!productoData.precio) {
+      throw new CampoRequerido("Precio");
     }
 
-    reducirStock(cantidad) {
-        if (!this.estaDisponible(cantidad))
-            throw new Error("Stock insuficiente para la cantidad requerida")
-
-        this.stock -= cantidad
+    if (!productoData.moneda) {
+      throw new CampoRequerido("Moneda");
     }
 
-    aumentarStock(cantidad) {
-        this.stock += cantidad
+    if (!esMonedaValida(productoData.moneda.toLowerCase()))
+      throw new FormatoInvalido(
+        `Tipo de moneda es inválido: ${productoData.moneda}`
+      );
+
+    if (!productoData.vendedor) {
+      throw new CampoRequerido("Vendedor");
     }
 
-    agregarCategoria(categoria) {
-        this.categorias.push(categoria)
-    }
+    this.vendedor = productoData.vendedor;
+    this.titulo = productoData.titulo;
+    this.descripcion = productoData.descripcion;
+    this.categorias = [];
+    this.precio = productoData.precio;
+    this.moneda = productoData.moneda;
+    this.stock = productoData.stock;
+    this.fotos = [];
+    this.activo = productoData.activo;
+  }
 
-    quitarCategoria(categoria) {
-        this.categorias = this.categorias.filter(cat => cat !== categoria);
-    }
+  estaDisponible(cantidad) {
+    return cantidad <= this.stock;
+  }
 
-    agregarFoto(foto) {
-        this.fotos.push(foto)
-    }
+  reducirStock(cantidad) {
+    if (!this.estaDisponible(cantidad))
+      throw new AppError("Stock insuficiente para la cantidad requerida", 409);
 
-    quitarFoto(foto) {
-        this.fotos = this.fotos.filter(f => f !== foto);
-    }
+    this.stock -= cantidad;
+  }
 
-    getVendedor() {
-        return this.vendedor;
-    }
+  aumentarStock(cantidad) {
+    this.stock += cantidad;
+  }
 
-    getTitulo() {
-        return this.titulo;
-    }
+  agregarCategoria(categoria) {
+    this.categorias.push(categoria);
+  }
 
-    getDescripcion() {
-        return this.descripcion;
-    }
+  quitarCategoria(categoria) {
+    this.categorias = this.categorias.filter((cat) => cat !== categoria);
+  }
 
-    getCategorias() {
-        return this.categorias;
-    }
+  agregarFoto(foto) {
+    this.fotos.push(foto);
+  }
 
-    getPrecio() {
-        return this.precio;
-    }
+  quitarFoto(foto) {
+    this.fotos = this.fotos.filter((f) => f !== foto);
+  }
 
-    getMoneda() {
-        return this.moneda;
-    }
+  getVendedor() {
+    return this.vendedor;
+  }
 
-    getStock() {
-        return this.stock;
-    }
+  getTitulo() {
+    return this.titulo;
+  }
 
-    getFotos() {
-        return this.fotos;
-    }
+  getDescripcion() {
+    return this.descripcion;
+  }
 
-    getActivo() {
-        return this.activo;
-    }
+  getCategorias() {
+    return this.categorias;
+  }
 
-    setVendedor(valor) {
-        if (!valor)
-            throw new CampoRequerido("Vendedor");
-        this.vendedor = valor;
-    }
+  getPrecio() {
+    return this.precio;
+  }
 
-    setTitulo(valor) {
-        if (!valor)
-            throw new CampoRequerido("Título");
-        this.titulo = valor;
-    }
+  getMoneda() {
+    return this.moneda;
+  }
 
-    setDescripcion(valor) {
-        this.descripcion = valor;
-    }
+  getStock() {
+    return this.stock;
+  }
 
-    setCategorias(valor) {
-        this.categorias = Array.isArray(valor) ? valor : [];
-    }
+  getFotos() {
+    return this.fotos;
+  }
 
-    setPrecio(valor) {
-        if (!valor)
-            throw new CampoRequerido("Precio");
-        this.precio = valor;
-    }
+  getActivo() {
+    return this.activo;
+  }
 
-    setMoneda(valor) {
-        if (!valor)
-            throw new CampoRequerido("Moneda");
-        if (!esMonedaValida(valor.toLowerCase())) {
-            throw new Error(`Tipo de moneda es inválido: ${valor}`);
-        }
-        this.moneda = valor;
-    }
+  setVendedor(valor) {
+    if (!valor) throw new CampoRequerido("Vendedor");
+    this.vendedor = valor;
+  }
 
-    setStock(valor) {
-        this.stock = valor;
-    }
+  setTitulo(valor) {
+    if (!valor) throw new CampoRequerido("Título");
+    this.titulo = valor;
+  }
 
-    setFotos(valor) {
-        this.fotos = Array.isArray(valor) ? valor : [];
-    }
+  setDescripcion(valor) {
+    this.descripcion = valor;
+  }
 
-    setActivo(valor) {
-        this.activo = Boolean(valor);
+  setCategorias(valor) {
+    this.categorias = Array.isArray(valor) ? valor : [];
+  }
+
+  setPrecio(valor) {
+    if (!valor) throw new CampoRequerido("Precio");
+    this.precio = valor;
+  }
+
+  setMoneda(valor) {
+    if (!valor) throw new CampoRequerido("Moneda");
+    if (!esMonedaValida(valor.toLowerCase())) {
+      throw new FormatoInvalido(`Moneda inválida: ${valor}`);
     }
+    this.moneda = valor;
+  }
+
+  setStock(valor) {
+    this.stock = valor;
+  }
+
+  setFotos(valor) {
+    this.fotos = Array.isArray(valor) ? valor : [];
+  }
+
+  setActivo(valor) {
+    this.activo = Boolean(valor);
+  }
 }

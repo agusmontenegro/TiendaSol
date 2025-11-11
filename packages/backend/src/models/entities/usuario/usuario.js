@@ -4,68 +4,86 @@ import { esTipoUsuarioValido } from "../../../utils/helpers.js";
 import { TipoUsuario } from "./tipoUsuario.js";
 
 export class Usuario {
-    constructor(usuarioData) {
-        if (!usuarioData.nombre) {
-            throw new CampoRequerido("Nombre")
-        }
-
-        if (!usuarioData.tipo) {
-            throw new CampoRequerido("Tipo");
-        }
-
-        if (!esTipoUsuarioValido(usuarioData.tipo.toLowerCase())) {
-            throw new FormatoInvalido(usuarioData.tipo);
-        }
-
-        this.nombre = usuarioData.nombre
-        this.email = usuarioData.email || null;
-        this.telefono = usuarioData.telefono || null
-        this.tipo = usuarioData.tipo
-        this.fechaAlta = usuarioData.fechaAlta || new Date()
+  constructor(usuarioData) {
+    if (!usuarioData.nombre) {
+      throw new CampoRequerido("Nombre");
     }
 
-    esComprador() {
-        return this.tipo === TipoUsuario.COMPRADOR;
+    if (!usuarioData.tipo) {
+      throw new CampoRequerido("Tipo");
     }
 
-    getNombre() {
-        return this.nombre;
+    if (!esTipoUsuarioValido(usuarioData.tipo.toLowerCase())) {
+      throw new FormatoInvalido(usuarioData.tipo);
     }
 
-    getEmail() {
-        return this.email;
+    this.nombre = usuarioData.nombre;
+    this.email = usuarioData.email || null;
+    this.telefono = usuarioData.telefono || null;
+    this.tipo = usuarioData.tipo;
+    this.fechaAlta = usuarioData.fechaAlta || new Date();
+    if (usuarioData.password) {
+      this.setPassword(usuarioData.password);
+    } else if (!usuarioData._id) {
+      // Si es un nuevo usuario y no tiene ID
+      throw new CampoRequerido("Contraseña");
     }
+  }
 
-    getTelefono() {
-        return this.telefono;
-    }
+  setPassword(password) {
+    if (!password || password.length < 8)
+      throw new FormatoInvalido(
+        "La contraseña debe tener al menos 8 caracteres"
+      );
 
-    getTipo() {
-        return this.tipo;
-    }
+    this.password = password;
+  }
 
-    getFechaAlta() {
-        return this.fechaAlta;
-    }
+  async validarPassword(password) {
+    return await bcrypt.compare(password, this.password);
+  }
 
-    setEmail(valor) {
-        this.email = valor || null;
-    }
+  esComprador() {
+    return this.tipo === TipoUsuario.COMPRADOR;
+  }
 
-    setTelefono(valor) {
-        this.telefono = valor || null;
-    }
+  getNombre() {
+    return this.nombre;
+  }
 
-    setTipo(valor) {
-        if (!valor)
-            throw new CampoRequerido("Tipo");
-        if (!esTipoUsuarioValido(valor.toLowerCase())) {
-            throw new FormatoInvalido(valor);
-        }
-        this.tipo = valor;
-    }
+  getEmail() {
+    return this.email;
+  }
 
-    setFechaAlta(valor) {
-        this.fechaAlta = valor || new Date();
+  getTelefono() {
+    return this.telefono;
+  }
+
+  getTipo() {
+    return this.tipo;
+  }
+
+  getFechaAlta() {
+    return this.fechaAlta;
+  }
+
+  setEmail(valor) {
+    this.email = valor || null;
+  }
+
+  setTelefono(valor) {
+    this.telefono = valor || null;
+  }
+
+  setTipo(valor) {
+    if (!valor) throw new CampoRequerido("Tipo");
+    if (!esTipoUsuarioValido(valor.toLowerCase())) {
+      throw new FormatoInvalido(valor);
     }
+    this.tipo = valor;
+  }
+
+  setFechaAlta(valor) {
+    this.fechaAlta = valor || new Date();
+  }
 }

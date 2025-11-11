@@ -27,6 +27,7 @@ export default function Navbar() {
       <header>
         <DensityMediumIcon
           onClick={() => setShowSidebar(true)}
+          sx={{ cursor: "pointer" }}
           fontSize="large"></DensityMediumIcon>
         <Link to={"/"} className="link-no-style">
           <h1 className="logo-text">Tienda Sol</h1>
