@@ -19,7 +19,8 @@
     "mongoose": "^8.18.1",
     "supertest": "^7.1.4",
     "uuid": "^13.0.0",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3"
   },
   "type": "module",
   "devDependencies": {
