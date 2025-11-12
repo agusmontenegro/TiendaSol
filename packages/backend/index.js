@@ -35,6 +35,8 @@ import { CategoriaController } from "./src/controllers/categoriaController.js";
 import { CategoriaService } from "./src/services/categoriaService.js";
 import { CategoriaRepository } from "./src/models/repositories/categoriaRepository.js";
 
+console.log('DEBUG: MONGODB_URI set?', Boolean(process.env.MONGODB_URI));
+console.log('DEBUG: JWT_SECRET set?', Boolean(process.env.JWT_SECRET));
 import { connectDB } from "./src/utils/db/conn.js";
 import { AuthService } from "./src/services/authService.js";
 import { AuthController } from "./src/controllers/authController.js";
