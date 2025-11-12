@@ -1,6 +1,8 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+console.log('DEBUG: MONGODB_URI set?', Boolean(process.env.MONGO_ATLAS_URI));
+console.log('DEBUG: JWT_SECRET set?', Boolean(process.env.JWT_SECRET));
 // lo voy a poner aca para que rompa si no esta seteado
 if (!process.env.JWT_SECRET)
   throw new Error("Falta configurar el JWT_SECRET en el .env");
@@ -35,8 +37,6 @@ import { CategoriaController } from "./src/controllers/categoriaController.js";
 import { CategoriaService } from "./src/services/categoriaService.js";
 import { CategoriaRepository } from "./src/models/repositories/categoriaRepository.js";
 
-console.log('DEBUG: MONGODB_URI set?', Boolean(process.env.MONGODB_URI));
-console.log('DEBUG: JWT_SECRET set?', Boolean(process.env.JWT_SECRET));
 import { connectDB } from "./src/utils/db/conn.js";
 import { AuthService } from "./src/services/authService.js";
 import { AuthController } from "./src/controllers/authController.js";

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import "./Catalogo.css";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -25,10 +25,11 @@ import {
 } from "@mui/material";
 import Producto, { ProductoSkeleton } from "../../components/Producto";
 import AddIcon from "@mui/icons-material/Add";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useProductos } from "../../hooks/useProductos";
 import { useModal } from "../../hooks/useModal";
 import { useCategorias } from "../../hooks/useCategorias";
+import { ordenamientos, parseFiltros } from "./util";
 
 const successChipSx = {
   backgroundColor: "primary.main",
@@ -42,20 +43,12 @@ const successChipSx = {
   },
 };
 
-const ordenamientos = {
-  "most-recent": { value: "most-recent", label: "Más Reciente" },
-  "precio-asc": { value: "precio-asc", label: "Menor precio" },
-  "precio-desc": { value: "precio-desc", label: "Mayor precio" },
-  "titulo-asc": { value: "titulo-asc", label: "Nombre (A-Z)" },
-  "titulo-desc": { value: "titulo-desc", label: "Nombre (Z-A)" },
-};
-
 const removeCategoryFilter = (categoryId, currentFilters) => ({
   ...currentFilters,
   categorias: currentFilters.categorias.filter((id) => id !== categoryId),
 });
 
-const FilterChip = ({ label, onDelete, ...props }) => (
+export const FilterChip = ({ label, onDelete, ...props }) => (
   <Chip
     label={label}
     onDelete={onDelete}
@@ -90,20 +83,14 @@ const AddFilterButton = ({ onClick, ariaLabel }) => (
   </Button>
 );
 
-const FiltrosIniciales = {
-  precioMaximo: undefined,
-  precioMinimo: undefined,
-  termino: undefined,
-  categorias: [],
-  page: 1,
-  limit: 8,
-};
-
 export default function Catalogo() {
   const { vendedorId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [ordenamiento, setOrdenamiento] = useState("precio-asc");
-  const [filtros, setFiltros] = useState(FiltrosIniciales);
+  const [ordenamiento, setOrdenamiento] = useState(
+    () => searchParams.get("orden") || "precio-asc"
+  );
+  const [filtros, setFiltros] = useState(() => parseFiltros(searchParams));
   const {
     data: productos,
     loading: isLoading,
@@ -134,6 +121,30 @@ export default function Catalogo() {
       return acc;
     }, {});
   }, [categorias]);
+
+  // maneja la sincro de los filtros y los params
+  useEffect(() => {
+    const paramsMap = {
+      orden: ordenamiento !== "precio-asc" ? ordenamiento : null,
+      termino: filtros.termino || null,
+      precioMinimo: filtros.precioMinimo || null,
+      precioMaximo: filtros.precioMaximo || null,
+      page: filtros.page !== 1 ? filtros.page : null,
+    };
+
+    const newParams = new URLSearchParams();
+    Object.entries(paramsMap).forEach(([key, value]) => {
+      if (value) {
+        newParams.set(key, value.toString());
+      }
+    });
+
+    filtros.categorias.forEach((catId) => {
+      newParams.append("categorias", catId);
+    });
+
+    setSearchParams(newParams, { replace: true });
+  }, [filtros, ordenamiento, setSearchParams]);
 
   return (
     <main>
