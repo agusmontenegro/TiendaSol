@@ -20,13 +20,12 @@ import {
 import { makeStyles } from "@mui/styles";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import { useCarrito } from "../../context/CartContext";
-import AddIcon from "@mui/icons-material/Add"; // Icono para sumar
-import RemoveIcon from "@mui/icons-material/Remove"; // Icono para restar
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
 import { useProducto } from "../../hooks/useProducto";
 import { MONEDAS } from "../../utils";
 import { FilterChip } from "../catalogo/Catalogo";
 
-// Placeholder para la imagen (ya que el array 'fotos' está vacío)
 const mockImageUrl = "https://placehold.co/600x600/f0f0f0/333";
 
 // para sacar esos molestos botoncitos adentro del input
@@ -47,11 +46,12 @@ const amountInput = makeStyles({
 });
 
 export default function Producto() {
+
   const classes = amountInput();
-  const { dispatch } = useCarrito();
+  const { agregarProducto, loading } = useCarrito();
   const navigate = useNavigate();
   const { id } = useParams();
-  const { data: product, loading, error } = useProducto(id);
+  const { data: product, loading: loadingProducto, error } = useProducto(id);
   const [quantity, setQuantity] = useState(1);
   const precioFormateado = useMemo(
     () =>
@@ -80,18 +80,22 @@ export default function Producto() {
   };
 
   const handleAddToCart = () => {
-    if (!product) return;
-    dispatch({
-      type: "ADD_ITEM",
-      payload: {
-        item: product,
-        quantity: quantity,
-      },
-    });
+    if (!product)
+      return;
+
+    if (quantity > product.stock) {
+      return (
+        <Container sx={{ py: 8 }}>
+          <Alert severity="info">No hay suficiente stock disponible.</Alert>
+        </Container>
+      )
+    }
+
+    agregarProducto(product, quantity);
     console.log(`Añadidas ${quantity} unidades de ${product.titulo}`);
   };
 
-  if (loading) {
+  if (loadingProducto || loading) {
     return (
       <Container
         sx={{

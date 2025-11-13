@@ -9,8 +9,8 @@ import Perfil from "./features/perfil/Perfil";
 import Carrito from "./features/carrito/Carrito";
 import Notificaciones from "./features/notificacion/Notificaciones";
 import Login from "./features/login/Login";
-import React, { useEffect } from "react";
-import { useNotificaciones } from "./components/notificacion/context/Context";
+// import React, { useEffect } from "react";
+// import { useNotificaciones } from "./components/notificacion/context/Context";
 import Nosotros from "./features/nosotros/Nosotros";
 import { ProtectedRoute } from "./components/routes/ProtectedRoute";
 import Register from "./features/register/Register";
@@ -24,15 +24,15 @@ const theme = createTheme({
 });
 
 export default function App() {
-  const { agregarNotificacion } = useNotificaciones();
+  // const { agregarNotificacion } = useNotificaciones();
 
-  useEffect(() => {
-    const intervalo = setInterval(() => {
-      agregarNotificacion("Te llegó una nueva notificación", "info");
-    }, 10000);
+  // useEffect(() => {
+  //   const intervalo = setInterval(() => {
+  //     agregarNotificacion("Te llegó una nueva notificación", "info");
+  //   }, 10000);
 
-    return () => clearInterval(intervalo);
-  }, []);
+  //   return () => clearInterval(intervalo);
+  // }, []);
 
   return (
     <ThemeProvider theme={theme}>
