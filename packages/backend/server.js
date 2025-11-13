@@ -1,5 +1,4 @@
 import express from "express";
-import cors from 'cors';
 import { errorHandler } from "./src/middlewares/errorMiddleware.js";
 
 export class Server {
@@ -12,9 +11,6 @@ export class Server {
     this.port = port;
     this.#routes = [];
     this.#app.use(express.json());
-    //permitir cualquier origen 
-    this.#app.use(cors());
-    this.#app.options('*', cors());
   }
 
   get app() {
