@@ -89,9 +89,7 @@ export class UsuarioService {
   }
 
   async obtenerHistorialPedidos(id){
-    const usuario = await this.usuarioRepository.buscarPorId(id);
-    // tengo que traer del pedidos service todos los pedidos que tengan
-    // a este usuario como comprador.
-    return await this.pedidoService.buscarPorUsuario(usuario);
+
+    return await this.pedidoService.buscarPorUsuario(id);
   }
 }

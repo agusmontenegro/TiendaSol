@@ -23,10 +23,10 @@ export default function Pedido({pedido}){
         <>
             <section className="pedido">
                 <div>
-                    <strong>Pedido:</strong> {pedido.id}
+                    <strong>Pedido:</strong> {pedido._id}
                 </div>
                 <div>
-                    <strong>Creado: </strong> {pedido.fecha}
+                    <strong>Creado: </strong> {pedido.fechaDeCreacion}
                 </div>
                 <div>
                     <strong>Total:</strong> ${pedido.total}
@@ -35,7 +35,7 @@ export default function Pedido({pedido}){
                     <strong>Estado:</strong> {pedido.estado}
                 </div>
                 <div>
-                    <strong>Direccion de entrega:</strong> {pedido.direccion}
+                    <strong>Direccion de entrega:</strong> {pedido.direccionEntrega.calle + " " +pedido.direccionEntrega.altura}
                 </div>
                 <button onClick={handleOpen}>
                     Ver items

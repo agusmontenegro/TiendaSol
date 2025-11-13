@@ -43,8 +43,16 @@ import { AuthController } from "./src/controllers/authController.js";
 
 const app = express();
 app.use(express.json());
-app.use(cors());
-await connectDB();
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",").map(o => o.trim())
+  : [];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true, // opcional: si usás cookies o headers de auth
+  })
+);await connectDB();
 
 const port = process.env.SERVER_PORT || 3000;
 
@@ -93,6 +101,7 @@ const pedidoService = new PedidoService(
   notificacionService,
   productoService
 );
+usuarioService.pedidoService= pedidoService
 const pedidoController = new PedidoController(pedidoService);
 server.setController(PedidoController, pedidoController);
 

@@ -47,7 +47,7 @@ export default function Navbar() {
               <span className="tooltip">Ir al carrito</span>
             </div>
           </Link>
-          <Link className="link-no-style" to={"/perfil/1"}>
+          <Link className="link-no-style" to={"/perfil"}>
             <div className="profile-icon">
               <AccountCircleIcon fontSize="large"></AccountCircleIcon>
               <span className="tooltip">Ir al perfil</span>

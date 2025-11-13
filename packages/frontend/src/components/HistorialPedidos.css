@@ -16,6 +16,10 @@
   gap: 30px;
 }
 
+p{
+  text-align: center;
+}
+
 @media (min-width: 900px) {
   .pedidos-container {
     align-items: stretch;

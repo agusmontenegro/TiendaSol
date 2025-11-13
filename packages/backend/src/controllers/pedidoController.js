@@ -11,6 +11,10 @@ export class PedidoController {
 
     async crear(req, res) {
         const body = req.body;
+                console.log("entro a service")
+                        console.log(body)
+
+
         const nuevoPedido = await this.pedidoService.crear(body);
         res.status(201).json(nuevoPedido);
     }

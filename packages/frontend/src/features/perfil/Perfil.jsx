@@ -2,6 +2,7 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import HistorialPedidos from "../../components/HistorialPedidos"
 import React from 'react';
 import "./Perfil.css"
+import { useAuth } from '../../context/AuthContext';
 
 
 
@@ -72,6 +73,7 @@ const pedidos = [
 
 
 export default function Perfil(){
+    const {user} = useAuth()
     return (
         <main className='profile-main'>
             <section className='profile-section'>
@@ -79,11 +81,11 @@ export default function Perfil(){
                 <div className="profile-container">
                     <AccountCircleIcon id='profile-icon'></AccountCircleIcon>
                     <div>
-                        <span><strong>Usuario:</strong> usuarioHardcodeado</span>
-                        <span><strong>Email:</strong> usuarioHardcodeado@gmail.com</span>
+                        <span><strong>Usuario:</strong> {user.nombre}</span>
+                        <span><strong>Email:</strong> {user.email}</span>
+                        {user.telefono &&<span><strong>Telefono:</strong> {user.telefono}</span>}
                     </div>
                 </div>
-                <HistorialPedidos pedidos={pedidos}/>
             </section>
 
     </main>)

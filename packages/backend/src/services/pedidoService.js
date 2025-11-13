@@ -19,7 +19,7 @@ export class PedidoService {
     this.productoService = productoService
   }
 
-  async buscarTodos(page, limit, filtros) {
+  async buscarTodos(page, limit, filtros,usuario) {
     const numeroPagina = Math.max(Number(page), 1);
     const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100);
 
@@ -52,12 +52,6 @@ export class PedidoService {
       moneda: nuevoPedidoJSON.moneda
     });
 
-    //Verifico que cada uno de los items existan  y si existen los agrego 
-    if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
-      throw new CampoRequerido("items")
-
-    if (!pedido.tieneMismaMoneda())
-      throw new CampoInconsistente("moneda", "todos los productos deben tener la misma moneda");
 
     for (const itemData of nuevoPedidoJSON.items) {
       const producto = await this.productoService.buscarPorId(itemData.productoId);
@@ -70,6 +64,10 @@ export class PedidoService {
 
       pedido.agregarItem(item);
     }
+
+        //Verifico que cada uno de los items existan  y si existen los agrego 
+    if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
+      throw new CampoRequerido("items")
 
     pedido.calcularTotal();
 
@@ -89,8 +87,8 @@ export class PedidoService {
     return pedido;
   }
 
-  async buscarPorUsuario(usuario) {
-    return await this.pedidoRepository.buscarPorUsuario(usuario);
+  async buscarPorUsuario(usuarioId) {
+    return await this.pedidoRepository.buscarPorUsuario(usuarioId);
   }
 
   async actualizarEstado(pedidoId, solicitudDeActualizacion) {

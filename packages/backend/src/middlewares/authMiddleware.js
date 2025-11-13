@@ -5,6 +5,7 @@ const tieneAuthHeaderValido = (headers) => {
 };
 
 export const verificarToken = (req, res, next) => {
+  console.log("entre a verificar el token")
   let token;
   if (tieneAuthHeaderValido(req.headers))
     token = req.headers.authorization.split(" ")[1];
@@ -15,6 +16,7 @@ export const verificarToken = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.usuario = decoded;
+    console.log("decodee el token")
     next();
   } catch (error) {
     return res.status(401).json({ mensaje: "Token inválido o expirado." });
