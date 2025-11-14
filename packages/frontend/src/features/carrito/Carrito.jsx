@@ -4,48 +4,19 @@ import CarritoItems from '../../components/carrito/items/Items.jsx';
 import CarritoSummary from '../../components/carrito/summary/Summary.jsx';
 import { useCarrito } from '../../context/CartContext.jsx';
 import { useNavigate } from "react-router-dom";
-import { crearPedido } from "../../service/pedidos.js";
-import { useAuth } from "../../context/AuthContext.jsx";
-
+import CheckoutModal from "../../components/checkoutModal/CheckoutModal.jsx";
+import { useState } from 'react';
 
 export default function Carrito() {
-    const { state, actualizarCantidad, eliminarProducto, loading, vaciarCarrito } = useCarrito();
+    const { state, actualizarCantidad, eliminarProducto, loading } = useCarrito();
+    const [mostrarModal, setMostrarModal] = useState(false);
     const productos = state.items;
 
-    const { user } = useAuth();
+    const navigate = useNavigate();
 
     const handleComprar = async () => {
-        // setLoading(true);
-
-        try {
-            const pedido = await crearPedido({
-                compradorId: user._id,
-                items: productos.map(p => ({
-                    productoId: p._id,
-                    cantidad: p.quantity,
-                })),
-                direccionEntrega: {
-                    calle: "Av Alte Brown",
-                    altura: "1234",
-                    codigoPostal: "1834",
-                    ciudad: "CABA",
-                    provincia: "Buenos Aires",
-                    pais: "Argentina",
-                },
-                moneda: "peso_arg",
-            });
-
-            alert("Pedido creado: " + pedido);
-            alert("¡Pedido creado con éxito!");
-            vaciarCarrito();
-        } catch (error) {
-            alert("Hubo un problema al crear el pedido");
-        } finally {
-            // setLoading(false);
-        }
+        setMostrarModal(true);
     };
-
-    const navigate = useNavigate();
 
     const mostrarInfo = (producto) => {
         navigate(`/producto/${producto._id}`);
@@ -80,6 +51,7 @@ export default function Carrito() {
                 total={total}
                 handleComprar={handleComprar}
             />
+            <CheckoutModal open={mostrarModal} onClose={() => setMostrarModal(false)} />
         </div >
     );
 }
