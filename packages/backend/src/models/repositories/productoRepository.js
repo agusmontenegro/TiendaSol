@@ -49,6 +49,10 @@ export class ProductoRepository {
     });
   }
 
+  async actualizar(producto) {
+    return await producto.save(); 
+  }
+
   _crearQuery(filtros) {
     const {
       vendedorId,

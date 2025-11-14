@@ -67,7 +67,21 @@
   border: 1px solid #005472;
 }
 
+.pedido .cancel-btn{
+  background-color: rgb(185, 0, 0);
+}
 
+.pedido > .cancel-btn:hover {
+  background-color: white;
+  color: rgb(185, 0, 0);
+  border: 1px solid rgb(185, 0, 0);
+}
+
+.pedido > div{
+  display: flex;
+  flex-direction: column;
+  
+}
 
 @media (max-width: 800px) {
   .pedido {

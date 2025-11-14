@@ -92,4 +92,9 @@ export class UsuarioService {
 
     return await this.pedidoService.buscarPorUsuario(id);
   }
+
+    async obtenerHistorialPedidosVendedor(id){
+
+    return await this.pedidoService.buscarPorVendedor(id);
+  }
 }

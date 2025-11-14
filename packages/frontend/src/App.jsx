@@ -14,8 +14,8 @@ import { useNotificaciones } from "./components/notificacion/context/Context";
 import Nosotros from "./features/nosotros/Nosotros";
 import { ProtectedRoute } from "./components/routes/ProtectedRoute";
 import Register from "./features/register/Register";
-import MisProductos from "./features/misProductos/misProductos";
 import HistorialPedidos from "./components/HistorialPedidos";
+import PanelVendedor from "./features/misProductos/panelVendedor";
 
 const theme = createTheme({
   palette: {
@@ -53,7 +53,7 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
             <Route path="/perfil" element={<Perfil />} />  
             <Route element={<ProtectedRoute rolesAllowed={["vendedor"]} />}>
-              <Route path="/mis-productos" element={<MisProductos/>} />
+              <Route path="/mis-productos" element={<PanelVendedor/>} />
             </Route>
             <Route element={<ProtectedRoute rolesAllowed={["comprador"]} />}>
               <Route path="/mis-pedidos" element={<HistorialPedidos/>} />

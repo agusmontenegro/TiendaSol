@@ -91,18 +91,26 @@ export class PedidoService {
     return await this.pedidoRepository.buscarPorUsuario(usuarioId);
   }
 
-  async actualizarEstado(pedidoId, solicitudDeActualizacion) {
-    const { estado, usuarioId, motivo } = solicitudDeActualizacion;
+    async buscarPorVendedor(usuarioId) {
+    return await this.pedidoRepository.buscarPorVendedor(usuarioId);
+  }
+
+  async actualizarEstado(pedidoId, solicitudDeActualizacion, usuarioSolicitador) {
+    const { estado, motivo } = solicitudDeActualizacion;
 
     const pedido = await this.pedidoRepository.buscarPorId(pedidoId);
-    const usuario = await this.usuarioService.buscarPorId(usuarioId);
+    const usuario = await this.usuarioService.buscarPorId(usuarioSolicitador.id);
 
     if (!pedido) {
       throw new RecursoNoExistente("Pedido", pedidoId);
     }
 
     if (!usuario) {
-      throw new RecursoNoExistente("Usuario", usuarioId);
+      throw new RecursoNoExistente("Usuario", usuario.id);
+    }
+
+    if(pedido.comprador.id !== usuarioSolicitador.id && usuario.tipo !== TipoUsuario.VENDEDOR){
+      throw new PermisoDenegado(usuario.tipo, "modificar un pedido que no te pertenece");
     }
 
     // chequear que

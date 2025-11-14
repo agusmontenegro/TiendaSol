@@ -45,6 +45,7 @@ export class PedidoController {
 
     async actualizarEstado(req, res) {
         const { pedidoId } = req.params;
+        const usuario = req.usuario
 
         if (!pedidoId)
             throw new CampoRequerido("pedidoId")
@@ -52,7 +53,7 @@ export class PedidoController {
             throw new FormatoInvalido("pedidoId")
 
         const body = req.body
-        const pedidoActualizado = await this.pedidoService.actualizarEstado(pedidoId, body)
+        const pedidoActualizado = await this.pedidoService.actualizarEstado(pedidoId, body, usuario)
         res.status(200).json(pedidoActualizado)
     }
 

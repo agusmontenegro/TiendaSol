@@ -41,6 +41,8 @@ import { connectDB } from "./src/utils/db/conn.js";
 import { AuthService } from "./src/services/authService.js";
 import { AuthController } from "./src/controllers/authController.js";
 
+import path from 'path';
+
 const app = express();
 app.use(express.json());
 const allowedOrigins = process.env.ALLOWED_ORIGINS
@@ -57,6 +59,10 @@ app.use(
 const port = process.env.SERVER_PORT || 3000;
 
 const server = new Server(app, port);
+
+// para las fotos, se me hacia poco tener un archivo entero solo para esta linea:
+app.use('/static', express.static(path.join(process.cwd(), 'public')));
+
 
 //Health
 const healthController = new HealthController();
@@ -87,9 +93,15 @@ const authService = new AuthService(usuarioRepository);
 const authController = new AuthController(authService);
 server.setController(AuthController, authController);
 
+//Categoria
+const categoriaRepository = new CategoriaRepository();
+const categoriaService = new CategoriaService(categoriaRepository);
+const categoriaController = new CategoriaController(categoriaService);
+server.setController(CategoriaController, categoriaController);
+
 //Producto
 const productoRepository = new ProductoRepository();
-const productoService = new ProductoService(productoRepository, usuarioService);
+const productoService = new ProductoService(productoRepository, usuarioService, categoriaService);
 const productoController = new ProductoController(productoService);
 server.setController(ProductoController, productoController);
 
@@ -105,12 +117,18 @@ usuarioService.pedidoService= pedidoService
 const pedidoController = new PedidoController(pedidoService);
 server.setController(PedidoController, pedidoController);
 
-//Categoria
-const categoriaRepository = new CategoriaRepository();
-const categoriaService = new CategoriaService(categoriaRepository);
-const categoriaController = new CategoriaController(categoriaService);
-server.setController(CategoriaController, categoriaController);
+
 
 routes.forEach((route) => server.addRoute(route));
 server.configureRoutes();
+
+app.use((req, res, next) => {
+  // ⚠️ Esto debería ejecutarse último y sobrescribir todo
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; img-src 'self' data:;"
+  );
+  next();
+});
+
 server.launch();

@@ -100,4 +100,13 @@ export class UsuarioController {
       await this.usuarioService.obtenerHistorialPedidos(usuario.id);
     res.status(200).json(historialPedidos);
   }
+
+    async obtenerHistorialDePedidosVendedor(req, res) {
+    const usuario = req.usuario;
+    console.log(usuario)
+    const historialPedidos =
+      await this.usuarioService.obtenerHistorialPedidosVendedor(usuario.id);
+    res.status(200).json(historialPedidos);
+  }
 }
+

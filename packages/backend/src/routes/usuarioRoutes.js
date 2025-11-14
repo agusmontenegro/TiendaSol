@@ -12,9 +12,23 @@ export default function usuarioRoutes(getController) {
     pathUsuario + "/historialPedidos",
     verificarToken,
     async (req, res, next) => {
-      console.log("arranco por el router")
       try {
         await getController(UsuarioController).obtenerHistorialDePedidos(
+          req,
+          res
+        );
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.get(
+    pathUsuario + "/historialPedidosVendedor",
+    verificarToken,
+    async (req, res, next) => {
+      try {
+        await getController(UsuarioController).obtenerHistorialDePedidosVendedor(
           req,
           res
         );

@@ -3,6 +3,7 @@ import './HistorialPedidos.css';
 import Pedido from "./Pedido";
 import { useAuth } from "../context/AuthContext";
 import { useHistorialDePedidos } from "../hooks/useHistorialPedidos";
+import Spinner from "./spinner/Spinner"
 
 export default function HistorialPedidos(){
     const {token} = useAuth();
@@ -11,9 +12,11 @@ export default function HistorialPedidos(){
     <div className="historial-container">
       <h3>Historial de Pedidos:</h3>
       <section className="pedidos-container">
-        {historial?.length ? (
+        {loading && <Spinner/>}
+        {historial !== null? (
             historial.map((p) => <Pedido key={p.id} pedido={p} />)
-            ) : (<p>No hay pedidos registrados.</p>)}
+            ):(<p>{error!==null?"No hay pedidos registrados.":error}</p>)}
+        
       </section>
     </div>
   );
