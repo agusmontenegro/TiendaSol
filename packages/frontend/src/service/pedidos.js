@@ -60,3 +60,29 @@ export const actualizarEstadoPedido = async (token, nuevoEstado, motivo, pedidoI
     throw error
   }
 }
+
+export const crearPedido = async ({ compradorId, items, direccionEntrega, moneda }) => {
+    try {
+        const token = localStorage.getItem("token");
+
+        const response = await axios.post(
+            `${BACKEND_URL}/pedidos`,
+            {
+                compradorId,
+                items,
+                direccionEntrega,
+                moneda,
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+
+        return response.data;
+    } catch (error) {
+        alert("Error al crear el pedido: " + error);
+        throw error;
+    }
+};
