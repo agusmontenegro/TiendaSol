@@ -1,17 +1,37 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './Notificaciones.css';
+import { useAuth } from "../../context/AuthContext";
+import { obtenerNotificaciones, marcarNotificacionComoLeida } from '../../service/notificaciones';
 
 export default function Notificaciones() {
-    const [notificaciones, setNotificaciones] = useState([
-        { id: 1, texto: "Tu pedido fue confirmado", leida: false },
-        { id: 2, texto: "Nuevo descuento en Zapatillas", leida: true },
-        { id: 3, texto: "Tu carrito sigue disponible", leida: false },
-    ]);
+    const { user } = useAuth();
+    const [notificaciones, setNotificaciones] = useState([]);
 
-    const marcarComoLeida = (id) => {
-        setNotificaciones(prev =>
-            prev.map(n => n.id === id ? { ...n, leida: true } : n)
-        );
+    useEffect(() => {
+        if (!user?._id) return;
+
+        const cargarNotificaciones = async () => {
+            try {
+                const response = await obtenerNotificaciones(user._id);
+                setNotificaciones(response.data || []);
+            } catch (error) {
+                alert("Error al cargar notificaciones: " + error);
+            }
+        };
+
+        cargarNotificaciones();
+    }, [user]);
+
+    const marcarComoLeida = async (id) => {
+        try {
+            await marcarNotificacionComoLeida(id);
+
+            setNotificaciones((prev) =>
+                prev.map((n) => (n._id === id ? { ...n, leida: true } : n))
+            );
+        } catch (error) {
+            alert("Error al marcar como leída: " + error);
+        }
     };
 
     return (
@@ -19,10 +39,10 @@ export default function Notificaciones() {
             <h2>Notificaciones</h2>
             <ul>
                 {notificaciones.map(n => (
-                    <li key={n.id} className={n.leida ? "leida" : "no-leida"}>
-                        <span>{n.texto}</span>
-                        {!n.leida && (
-                            <button className='markAsRead-btn' onClick={() => marcarComoLeida(n.id)}>Marcar como leída</button>
+                    <li key={n._id} className={n.leida === "true" ? "leida" : "no-leida"}>
+                        <span>{n.mensaje}</span>
+                        {n.leida === "false" && (
+                            <button className='markAsRead-btn' onClick={() => marcarComoLeida(n._id)}>Marcar como leída</button>
                         )}
                     </li>
                 ))}
