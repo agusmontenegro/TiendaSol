@@ -61,7 +61,7 @@ const port = process.env.SERVER_PORT || 3000;
 const server = new Server(app, port);
 
 // para las fotos, se me hacia poco tener un archivo entero solo para esta linea:
-app.use('/static', express.static(path.join(process.cwd(), 'public')));
+app.use('/public', express.static(path.join(process.cwd(), 'public')));
 
 
 //Health

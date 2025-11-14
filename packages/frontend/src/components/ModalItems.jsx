@@ -15,16 +15,7 @@ import {
   Button
 } from '@mui/material';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "http://localhost:8000"; 
-const URL_BASE_ESTATICA = `${BACKEND_URL}/static/`;
-
-const getPhotoUrl = (photosArray) => {
-    if (photosArray && photosArray.length > 0) {
-        const rutaRelativa = photosArray[0].replace('public/', '');
-        return `${URL_BASE_ESTATICA}${rutaRelativa}`;
-    }
-    return 'https://via.placeholder.com/50'; 
-};
+const API_URL = process.env.REACT_APP_BACKEND_URL || "http://localhost:8000";
 
 export default function ModalItems({ open, handleClose, pedido }) {
   if (!pedido || !pedido.items) return null;
@@ -50,7 +41,7 @@ export default function ModalItems({ open, handleClose, pedido }) {
                   <ListItemAvatar sx={{ minWidth: 60, mr: 1.5 }}> {/* Margen a la derecha del Avatar */}
                     <Avatar 
                       variant="rounded" 
-                      src={getPhotoUrl(item.producto.fotos)} 
+                      src={`${API_URL}/${item.producto.fotos[0]}`} 
                       alt={item.producto.titulo}
                       sx={{ width: 50, height: 50 }} // Tamaño fijo para la foto
                     />

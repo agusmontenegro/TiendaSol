@@ -252,10 +252,6 @@ export default function Catalogo() {
         </Box>
         <Box sx={{ borderBottom: 1, borderColor: "grey.300", my: 2 }} />
         <Grid container minHeight={350} spacing={3} sx={{ mt: 2 }}>
-          {isLoading &&
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((_, i) => (
-              <ProductoSkeleton key={i} />
-            ))}
           {isError && (
             <Typography variant="h5" component="h2" gutterBottom>
               Error
@@ -270,6 +266,16 @@ export default function Catalogo() {
               No hay productos para los filtros seleccionados.
             </Typography>
           )}
+          {isLoading &&
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((_, i) => (
+              <Grid
+                justifyContent={"space-between"}
+                item
+                size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
+                key={i}>
+                <ProductoSkeleton width={"100%"} />
+              </Grid>
+            ))}
           {!isLoading &&
             !isError &&
             productos.data.map((product, index) => (
@@ -328,7 +334,6 @@ const FiltrosModal = ({
           <Typography variant="h5" component="h2" gutterBottom>
             Filtrar Productos
           </Typography>
-
           <Stack spacing={3} mt={3}>
             <FormControl variant="standard" sx={{ m: 1, minWidth: 120 }}>
               <InputLabel id="demo-simple-select-standard-label">
@@ -405,7 +410,6 @@ const FiltrosModal = ({
               />
             </FormControl>
           </Stack>
-
           <Stack direction="row" spacing={1} justifyContent="flex-end" mt={4}>
             <Button onClick={handleClose} color="inherit">
               Cancelar
@@ -419,7 +423,8 @@ const FiltrosModal = ({
               }}>
               Aplicar Filtros
             </Button>
-          </Stack>.replace('public/', '')
+          </Stack>
+          .replace('public/', '')
         </CardContent>
       </Card>
     </Modal>
