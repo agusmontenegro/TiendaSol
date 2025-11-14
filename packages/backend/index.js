@@ -71,7 +71,7 @@ server.setController(HealthController, healthController);
 //Notificacion
 const locales = await cargarLocales();
 const notificacionRepository = new NotificacionRepository();
-const notificacionFactory = new FactoryNotificacion("en", locales);
+const notificacionFactory = new FactoryNotificacion("es", locales);
 const notificacionService = new NotificacionService(
   notificacionFactory,
   notificacionRepository

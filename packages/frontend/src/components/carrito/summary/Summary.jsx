@@ -1,11 +1,6 @@
 export default function CarritoSummary({
-    subtotal,
+    productos,
     total,
-    codigo,
-    setCodigo,
-    aplicarDescuento,
-    codigoValido,
-    descuento,
     handleComprar
 }) {
     return (
@@ -13,26 +8,7 @@ export default function CarritoSummary({
             <h3>Resumen de compra</h3>
             <div className="resumen-divider"></div>
 
-            <div className="resumen-item">
-                <span>Subtotal</span>
-                <span>${subtotal}</span>
-            </div>
-
-            <div className="codigo-descuento">
-                <input
-                    type="text"
-                    placeholder="¿Tenés un cupón? Usalo acá"
-                    value={codigo}
-                    onChange={(e) => setCodigo(e.target.value)}
-                />
-
-                <button onClick={aplicarDescuento}>Aplicar</button>
-            </div>
-
-            <div className="resumen-item">
-                <span>Descuento</span>
-                <span>${Math.round(subtotal * descuento)}</span>
-            </div>
+            <span>Productos ({productos.length})</span>
 
             <div className="resumen-divider"></div>
 

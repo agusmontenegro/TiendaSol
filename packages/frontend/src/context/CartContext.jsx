@@ -1,12 +1,13 @@
-import React, { createContext, useContext, useReducer, useEffect } from "react";
+import { createContext, useContext, useReducer, useEffect, useState } from "react";
 
 const CarritoVacio = {
   items: [],
+  stockPorProducto: {}
 };
 
 const loadInitialState = () => {
   try {
-    const carritoLS = localStorage.getItem("cart");
+    const carritoLS = localStorage.getItem("carrito");
     if (!carritoLS) return CarritoVacio;
 
     const carritoJSON = JSON.parse(carritoLS);
@@ -15,6 +16,7 @@ const loadInitialState = () => {
     return carritoJSON;
   } catch (e) {
     console.error("Error al cargar el carrito desde localStorage", e);
+    return CarritoVacio;
   }
 };
 
@@ -60,20 +62,87 @@ const carritoReducer = (state, action) => {
       return { items: [] };
     }
 
+    case "SET_STOCK": {
+      const { productoId, stock } = action.payload;
+      return {
+        ...state,
+        stockPorProducto: {
+          ...state.stockPorProducto,
+          [productoId]: stock,
+        },
+      };
+    }
+
+
     default:
       return state;
   }
 };
 
-// eslint-disable-next-line react/prop-types
 export const CarritoProvider = ({ children }) => {
   const [state, dispatch] = useReducer(carritoReducer, initialState);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("carrito", JSON.stringify(state));
   }, [state]);
 
-  const value = { state, dispatch };
+  const agregarProducto = (item, quantity = 1) => {
+    setLoading(true);
+
+    setTimeout(() => {
+      const normalizado = {
+        ...item,
+        nombre: item.nombre || item.titulo || 'Producto sin nombre'
+      };
+
+      dispatch({
+        type: "SET_STOCK",
+        payload: { productoId: item._id, stock: item.stock }
+      });
+
+
+      dispatch({
+        type: "ADD_ITEM",
+        payload: {
+          item: normalizado,
+          quantity,
+        }
+      });
+      setLoading(false);
+    }, 1000);
+  };
+
+  const eliminarProducto = (itemId) => {
+    setLoading(true);
+    setTimeout(() => {
+      dispatch({ type: "REMOVE_ITEM", payload: itemId });
+      setLoading(false);
+    }, 1000);
+  };
+
+  const actualizarCantidad = (itemId, newQuantity) => {
+    setLoading(true);
+    setTimeout(() => {
+      dispatch({ type: "UPDATE_QUANTITY", payload: { itemId, newQuantity } });
+      setLoading(false);
+    }, 1000);
+  };
+
+  const vaciarCarrito = () => {
+    dispatch({ type: "CLEAR_CART" });
+  };
+
+  const value = {
+    state,
+    dispatch,
+    agregarProducto,
+    eliminarProducto,
+    actualizarCantidad,
+    vaciarCarrito,
+    loading
+  };
+
 
   return <CarritoContext.Provider value={value}>{children}</CarritoContext.Provider>;
 };

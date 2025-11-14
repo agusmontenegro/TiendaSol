@@ -1,56 +1,30 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import { obtenerNotificaciones } from '../../../service/notificaciones';
+import { useAuth } from "../../../context/AuthContext";
 
 const NotificacionesContext = createContext();
 
 export function NotificacionesProvider({ children }) {
     const [notificaciones, setNotificaciones] = useState([]);
-    const [contador, setContador] = useState(0);
+    const { user } = useAuth();
 
-    const incrementarContador = () => {
-        setContador(prev => prev + 1);
-    };
-
-
-    const agregarNotificacion = (mensaje, tipo = 'info') => {
-        const nueva = {
-            id: Date.now(),
-            mensaje,
-            tipo,
-            toastVisible: true
+    useEffect(() => {
+        if (!user?._id) return;
+        const cargar = async () => {
+            try {
+                const response = await obtenerNotificaciones(user._id);
+                setNotificaciones(response.data || []);
+            } catch (err) {
+                console.error("Error al cargar notificaciones", err);
+            }
         };
+        cargar();
+    }, [user]);
 
-        setNotificaciones(prev => [...prev, nueva]);
-        setContador(prev => prev + 1);
-
-        setTimeout(() => {
-            setNotificaciones(prev =>
-                prev.map(n =>
-                    n.id === nueva.id ? { ...n, toastVisible: false } : n
-                )
-            );
-        }, 3000);
-    };
-
-    const ocultarToast = (id) => {
-        setNotificaciones(prev =>
-            prev.map(n =>
-                n.id === id ? { ...n, toastVisible: false } : n
-            )
-        );
-    };
-
-    const resetearContador = () => setContador(0);
+    const noLeidas = notificaciones.filter(n => n.leida === false || n.leida === "false").length;
 
     return (
-        <NotificacionesContext.Provider value={{
-            notificaciones,
-            agregarNotificacion,
-            ocultarToast,
-            contador,
-            incrementarContador,
-            resetearContador
-        }}>
-
+        <NotificacionesContext.Provider value={{ notificaciones, setNotificaciones, noLeidas }}>
             {children}
         </NotificacionesContext.Provider>
     );

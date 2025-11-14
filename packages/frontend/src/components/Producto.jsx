@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React, { useMemo } from "react";
 import { Box, Chip, Skeleton, Typography, Link, Stack } from "@mui/material";
 import { MONEDAS } from "../utils";
