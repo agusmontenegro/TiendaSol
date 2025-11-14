@@ -33,7 +33,9 @@
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
     "bcryptjs": "^3.0.3",
+    "date-fns": "^4.1.0",
     "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
     "uuid": "^13.0.0"
   }
 }

@@ -419,7 +419,7 @@ const FiltrosModal = ({
               }}>
               Aplicar Filtros
             </Button>
-          </Stack>
+          </Stack>.replace('public/', '')
         </CardContent>
       </Card>
     </Modal>

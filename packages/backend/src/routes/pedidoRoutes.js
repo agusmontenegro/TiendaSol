@@ -14,6 +14,7 @@ export default function pedidoRoutes(getController) {
     restringirA(TipoUsuario.COMPRADOR),
     async (req, res, next) => {
       try {
+        console.log("entro a crear")
         await getController(PedidoController).crear(req, res);
       } catch (err) {
         next(err);

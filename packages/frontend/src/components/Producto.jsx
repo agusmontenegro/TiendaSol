@@ -2,6 +2,8 @@ import React, { useMemo } from "react";
 import { Box, Chip, Skeleton, Typography, Link, Stack } from "@mui/material";
 import { MONEDAS } from "../utils";
 
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
 export default function Producto({ producto = {} }) {
   const precioFormateado = useMemo(
     () =>
@@ -12,6 +14,7 @@ export default function Producto({ producto = {} }) {
       }).format(producto.precio),
     [producto]
   );
+
 
   return (
     <Box width={"100%"} sx={{ aspectRatio: 1, position: "relative" }}>
@@ -53,7 +56,7 @@ export default function Producto({ producto = {} }) {
       </Stack>
       <img
         style={{ aspectRatio: 1, width: "100%", objectFit: "cover" }}
-        src={producto.imagen || "https://placehold.co/350"}
+        src={ producto.fotos.length > 0 && producto.fotos[0] !== ""?`${BACKEND_URL}/static/${producto.fotos[0].replace('public/', '')}`:"https://placehold.co/350"}
         alt={`${producto.titulo || "Producto"} Imagen`}
       />
 

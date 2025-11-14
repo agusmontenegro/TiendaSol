@@ -10,14 +10,31 @@ export class ProductoController {
 
   async crear(req, res) {
     const body = req.body;
+    const files = req.files || [];    
+    const fotosPaths = files.map(file => file.path);
+    const vendedorId = req.usuario.id
 
-    if (!body.vendedorId) throw new CampoRequerido("vendedorId");
-
-    if (!isValidObjectId(body.vendedorId))
-      throw new FormatoInvalido("vendedorId");
-
-    const nuevoProducto = await this.productoService.crear(body);
+    const nuevoProducto = await this.productoService.crear(body, fotosPaths, vendedorId);
     res.status(201).json(nuevoProducto);
+  }
+
+  async actualizar(req, res) {
+    const { productoId } = req.params;
+    const body = req.body;
+    const files = req.files || [];
+    
+    if (!productoId) throw new CampoRequerido("productoId");
+    if (!isValidObjectId(productoId)) throw new FormatoInvalido("productoId");
+    
+    const fotosNuevasPaths = files.map(file => file.path);
+    
+    const productoActualizado = await this.productoService.actualizar(
+      productoId,
+      body,
+      fotosNuevasPaths
+    );
+
+    res.status(200).json(productoActualizado);
   }
 
   async buscarPorId(req, res) {

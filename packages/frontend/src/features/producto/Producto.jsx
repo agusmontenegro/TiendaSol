@@ -27,6 +27,7 @@ import { MONEDAS } from "../../utils";
 import { FilterChip } from "../catalogo/Catalogo";
 
 const mockImageUrl = "https://placehold.co/600x600/f0f0f0/333";
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 // para sacar esos molestos botoncitos adentro del input
 const amountInput = makeStyles({
@@ -131,7 +132,7 @@ export default function Producto() {
       <Grid item size={{ xs: 12, md: 6 }}>
         <Box
           component="img"
-          src={mockImageUrl}
+          src={ product.fotos[0] !==""?`${BACKEND_URL}/static/${product.fotos[0].replace('public/', '')}`:mockImageUrl}
           alt={product.titulo}
           sx={{
             width: "100%",

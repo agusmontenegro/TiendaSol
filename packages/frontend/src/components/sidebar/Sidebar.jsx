@@ -7,7 +7,7 @@ import { Typography } from "@mui/material";
 
 export default function Sidebar({ setShowSidebar }) {
   const { user, loadingAuth, logout } = useAuth();
-
+  console.log(user)
   return (
     <aside className="sidebar-container">
       <CloseIcon
@@ -48,7 +48,27 @@ export default function Sidebar({ setShowSidebar }) {
               Sobre nosotros
             </Link>
           </li>
-          {!user && !loadingAuth && (
+              {user !== null && user.tipo === "comprador" && !loadingAuth && (
+          <li>
+            <Link
+              className="link-no-style"
+              to={"/mis-pedidos"}
+              onClick={() => setShowSidebar(false)}>
+              Mis pedidos
+            </Link>
+          </li>
+          )}
+              {user !== null && user.tipo === "vendedor" && !loadingAuth && (
+          <li>
+            <Link
+              className="link-no-style"
+              to={"/mis-productos"}
+              onClick={() => setShowSidebar(false)}>
+              Mis productos
+            </Link>
+          </li>
+          )}
+            {!user && !loadingAuth && (
             <li>
               <Link
                 className="link-no-style"

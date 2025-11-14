@@ -160,6 +160,55 @@ pedidoSchema.pre(/^find/, function (next) {
   next();
 });
 
+// PedidoSchema.js (Agrega este método después de findByComprador)
+
+pedidoSchema.statics.findByVendedor = function (vendedorId) {
+  return this.aggregate([
+    { $unwind: "$items" }, 
+    
+    {
+      $lookup: {
+        from: "productos", // Nombre de la colección de productos (generalmente plural)
+        localField: "items.producto",
+        foreignField: "_id",
+        as: "productoDetalle",
+      },
+    },
+    
+    { $unwind: "$productoDetalle" }, 
+    
+    {
+      $match: {
+        "productoDetalle.vendedor": new mongoose.Types.ObjectId(vendedorId),
+      },
+    },
+    
+    {
+      $group: {
+        _id: "$_id", 
+        comprador: { $first: "$comprador" },
+        total: { $first: "$total" },
+        moneda: { $first: "$moneda" },
+        estado: { $first: "$estado" },
+        fechaDeCreacion: { $first: "$fechaDeCreacion" },
+        historialEstados: { $first: "$historialEstados" },
+        // (Opcional) Recolectar solo los items de este vendedor
+        items: { $push: "$items" } 
+      },
+    },
+    
+    {
+      $lookup: {
+        from: "usuarios", 
+        localField: "comprador",
+        foreignField: "_id",
+        as: "comprador"
+      }
+    },
+    { $unwind: "$comprador" }
+  ]);
+};
+
 pedidoSchema.loadClass(Pedido);
 
 export const PedidoModel = mongoose.model("Pedido", pedidoSchema);

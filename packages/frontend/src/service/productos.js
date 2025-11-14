@@ -37,3 +37,47 @@ export const obtenerProductoPorId = async (id) => {
     throw error;
   }
 };
+
+export const crearProducto = async (dataProduct, token) => {
+  console.log(dataProduct)
+  try {
+    const config = {
+      headers: {
+        Authorization: `Bearer ${token}`, 
+      },
+    };
+
+    const response = await axios.post(
+      `${BACKEND_URL}/productos`, 
+      dataProduct, 
+      config
+    );
+    console.log(response.data)
+    return response.data; 
+
+  } catch(error) {
+    console.error("Error al querer crear el producto:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const actualizarProducto = async (dataProduct, token, productoId) => {
+  try {
+    const config = {
+      headers: {
+        Authorization: `Bearer ${token}`, 
+      },
+    };
+
+    const response = await axios.put(
+      `${BACKEND_URL}/productos/${productoId}`, 
+      dataProduct, 
+      config
+    );
+    
+    return response.data;
+  } catch (error) {
+    console.error(`Error al actualizar el producto con id: ${productoId}:`, error.response?.data || error.message);
+    throw error;
+  }
+};

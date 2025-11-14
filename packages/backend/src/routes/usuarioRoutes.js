@@ -8,6 +8,37 @@ const pathUsuario = "/usuarios";
 export default function usuarioRoutes(getController) {
   const router = express.Router();
 
+    router.get(
+    pathUsuario + "/historialPedidos",
+    verificarToken,
+    async (req, res, next) => {
+      try {
+        await getController(UsuarioController).obtenerHistorialDePedidos(
+          req,
+          res
+        );
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.get(
+    pathUsuario + "/historialPedidosVendedor",
+    verificarToken,
+    async (req, res, next) => {
+      try {
+        await getController(UsuarioController).obtenerHistorialDePedidosVendedor(
+          req,
+          res
+        );
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+
   router.get(
     pathUsuario + "/:usuarioId",
     verificarToken,
@@ -81,20 +112,6 @@ export default function usuarioRoutes(getController) {
     }
   );
 
-  router.get(
-    pathUsuario + "/:usuarioId/historialPedidos",
-    verificarToken,
-    async (req, res, next) => {
-      try {
-        await getController(UsuarioController).obtenerHistorialDePedidos(
-          req,
-          res
-        );
-      } catch (err) {
-        next(err);
-      }
-    }
-  );
 
   return router;
 }
