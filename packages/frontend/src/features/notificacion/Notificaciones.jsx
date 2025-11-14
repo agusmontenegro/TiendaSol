@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import './Notificaciones.css';
 import { useAuth } from "../../context/AuthContext";
 import { obtenerNotificaciones, marcarNotificacionComoLeida } from '../../service/notificaciones';
+import { useNotificaciones } from "../../components/notificacion/context/Context";
 
 export default function Notificaciones() {
     const { user } = useAuth();
-    const [notificaciones, setNotificaciones] = useState([]);
+    const { notificaciones, setNotificaciones } = useNotificaciones();
 
     useEffect(() => {
         if (!user?._id) return;
@@ -25,9 +26,8 @@ export default function Notificaciones() {
     const marcarComoLeida = async (id) => {
         try {
             await marcarNotificacionComoLeida(id);
-
-            setNotificaciones((prev) =>
-                prev.map((n) => (n._id === id ? { ...n, leida: true } : n))
+            setNotificaciones(prev =>
+                prev.map(n => n._id === id ? { ...n, leida: true } : n)
             );
         } catch (error) {
             alert("Error al marcar como leída: " + error);
