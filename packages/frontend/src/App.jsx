@@ -9,8 +9,7 @@ import Perfil from "./features/perfil/Perfil";
 import Carrito from "./features/carrito/Carrito";
 import Notificaciones from "./features/notificacion/Notificaciones";
 import Login from "./features/login/Login";
-// import React, { useEffect } from "react";
-// import { useNotificaciones } from "./components/notificacion/context/Context";
+import { NotificacionesProvider } from "./components/notificacion/context/Context";
 import Nosotros from "./features/nosotros/Nosotros";
 import { ProtectedRoute } from "./components/routes/ProtectedRoute";
 import Register from "./features/register/Register";
@@ -24,39 +23,32 @@ const theme = createTheme({
 });
 
 export default function App() {
-  // const { agregarNotificacion } = useNotificaciones();
-
-  // useEffect(() => {
-  //   const intervalo = setInterval(() => {
-  //     agregarNotificacion("Te llegó una nueva notificación", "info");
-  //   }, 10000);
-
-  //   return () => clearInterval(intervalo);
-  // }, []);
 
   return (
-    <ThemeProvider theme={theme}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="/producto/:id" element={<Producto />} />
-            <Route path="/catalogo" element={<Catalogo />} />
-            <Route path="/catalogo/:vendedorId" element={<Catalogo />} />
-            <Route path="/carrito" element={<Carrito />} />
-            <Route path="/notificaciones" element={<Notificaciones />} />
-            <Route path="/nosotros" element={<Nosotros />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="/perfil/:usuarioId" element={<Perfil />} />
+    <NotificacionesProvider>
+      <ThemeProvider theme={theme}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/" element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="/producto/:id" element={<Producto />} />
+              <Route path="/catalogo" element={<Catalogo />} />
+              <Route path="/catalogo/:vendedorId" element={<Catalogo />} />
+              <Route path="/carrito" element={<Carrito />} />
+              <Route path="/notificaciones" element={<Notificaciones />} />
+              <Route path="/nosotros" element={<Nosotros />} />
+              <Route element={<ProtectedRoute />}>
+                <Route path="/perfil/:usuarioId" element={<Perfil />} />
+              </Route>
             </Route>
-          </Route>
-          <Route element={<ProtectedRoute rolesAllowed={["admin"]} />}>
-            <Route path="/dashboard" element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </ThemeProvider>
+            <Route element={<ProtectedRoute rolesAllowed={["admin"]} />}>
+              <Route path="/dashboard" element={<Home />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </ThemeProvider>
+    </NotificacionesProvider>
   );
 }
