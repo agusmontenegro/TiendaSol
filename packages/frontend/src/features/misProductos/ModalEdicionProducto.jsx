@@ -130,7 +130,7 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
           formDataParaAxios.append('categorias[]', catId); 
       });
 
-      onSave(formDataParaAxios, producto.id); 
+      onSave(formDataParaAxios, producto._id); 
       onClose();
     };
 
