@@ -4,45 +4,46 @@ import CarritoItems from '../../components/carrito/items/Items.jsx';
 import CarritoSummary from '../../components/carrito/summary/Summary.jsx';
 import { useCarrito } from '../../context/CartContext.jsx';
 import { useNavigate } from "react-router-dom";
+import { crearPedido } from "../../service/pedidos.js";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 
 export default function Carrito() {
     const { state, actualizarCantidad, eliminarProducto, loading, vaciarCarrito } = useCarrito();
     const productos = state.items;
 
+    const { user } = useAuth();
+
     const handleComprar = async () => {
         // setLoading(true);
 
-        // try {
-        //     const res = await fetch("/api/pedido", {
-        //         method: "POST",
-        //         headers: {
-        //             "Content-Type": "application/json",
-        //             Authorization: `Bearer ${localStorage.getItem("token")}`,
-        //         },
-        //         body: JSON.stringify({
-        //             productos: productos.map(p => ({
-        //                 productoId: p._id,
-        //                 cantidad: p.quantity,
-        //             })),
-        //         }),
-        //     });
+        try {
+            const pedido = await crearPedido({
+                compradorId: user._id,
+                items: productos.map(p => ({
+                    productoId: p._id,
+                    cantidad: p.quantity,
+                })),
+                direccionEntrega: {
+                    calle: "Av Alte Brown",
+                    altura: "1234",
+                    codigoPostal: "1834",
+                    ciudad: "CABA",
+                    provincia: "Buenos Aires",
+                    pais: "Argentina",
+                },
+                moneda: "peso_arg",
+            });
 
-        //     const data = await res.json();
-
-        //     if (!res.ok) throw new Error(data.message || "Error al crear el pedido");
-
-        //     console.log("Pedido creado:", data);
-        //     alert("¡Pedido creado con éxito!");
-        //     vaciarCarrito();
-        // } catch (error) {
-        //     console.error("Error al crear pedido:", error);
-        //     alert("Hubo un problema al crear el pedido");
-        // } finally {
-        //     setLoading(false);
-        // }
+            alert("Pedido creado: " + pedido);
+            alert("¡Pedido creado con éxito!");
+            vaciarCarrito();
+        } catch (error) {
+            alert("Hubo un problema al crear el pedido");
+        } finally {
+            // setLoading(false);
+        }
     };
-
 
     const navigate = useNavigate();
 
