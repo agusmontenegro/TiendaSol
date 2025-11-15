@@ -51,7 +51,7 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: true,
     credentials: true, // opcional: si usás cookies o headers de auth
   })
 );await connectDB();
