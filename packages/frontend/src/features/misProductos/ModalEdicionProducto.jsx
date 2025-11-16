@@ -104,7 +104,8 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
     };
 
     const handleFileChange = (e) => {
-      setNewImageFiles(Array.from(e.target.files)); 
+      setNewImageFiles(Array.from(e.target.files));
+      console.log(newImageFiles) 
     };
     
     const handleSave = async() => {

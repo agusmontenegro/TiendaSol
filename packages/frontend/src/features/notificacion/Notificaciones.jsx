@@ -21,13 +21,13 @@ export default function Notificaciones() {
         };
 
         cargarNotificaciones();
-    }, [user]);
+    }, [user, setNotificaciones]);
 
     const marcarComoLeida = async (id) => {
         try {
             await marcarNotificacionComoLeida(id);
             setNotificaciones(prev =>
-                prev.map(n => n._id === id ? { ...n, leida: true } : n)
+                prev.map(n => n._id === id ? { ...n, leida: "true" } : n)
             );
         } catch (error) {
             alert("Error al marcar como leída: " + error);
@@ -38,14 +38,27 @@ export default function Notificaciones() {
         <div className="notificaciones-layout">
             <h2>Notificaciones</h2>
             <ul>
-                {notificaciones.map(n => (
-                    <li key={n._id} className={n.leida === "true" ? "leida" : "no-leida"}>
-                        <span>{n.mensaje}</span>
-                        {n.leida === "false" && (
-                            <button className='markAsRead-btn' onClick={() => marcarComoLeida(n._id)}>Marcar como leída</button>
-                        )}
-                    </li>
-                ))}
+                {notificaciones.map(n => {
+                    const [titulo, ...detalleLineas] = n.mensaje.split("\n");
+                    const detalle = detalleLineas.join("\n").trim();
+
+                    return (
+                        <li key={n._id} className={n.leida === "true" ? "leida" : "no-leida"}>
+                            <div className="notificacion-contenido">
+                                <strong className="notificacion-titulo">{titulo}</strong>
+                                <p className="notificacion-detalle">{detalle}</p>
+                            </div>
+                            {n.leida === "false" && (
+                                <button
+                                    className="markAsRead-btn"
+                                    onClick={() => marcarComoLeida(n._id)}
+                                >
+                                    Marcar como leída
+                                </button>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         </div>
     );

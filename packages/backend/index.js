@@ -51,7 +51,7 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: true,
     credentials: true, // opcional: si usás cookies o headers de auth
   })
 );await connectDB();
@@ -61,7 +61,7 @@ const port = process.env.SERVER_PORT || 3000;
 const server = new Server(app, port);
 
 // para las fotos, se me hacia poco tener un archivo entero solo para esta linea:
-app.use('/static', express.static(path.join(process.cwd(), 'public')));
+app.use('/public', express.static(path.join(process.cwd(), 'public')));
 
 
 //Health

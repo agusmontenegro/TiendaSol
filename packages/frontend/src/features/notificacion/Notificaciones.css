@@ -1,14 +1,20 @@
 .notificaciones-layout {
-    max-width: 600px;
+    max-width: 900px;
     margin: 40px auto;
     padding: 20px;
     background-color: #fff;
     border-radius: 10px;
 }
 
+.notificaciones-layout h2 {
+    margin-bottom: 1rem;
+    color: #000000;
+}
+
 .notificaciones-layout ul {
     list-style: none;
     padding: 0;
+    margin: 0;
 }
 
 .notificaciones-layout li {
@@ -16,27 +22,52 @@
     border-bottom: 1px solid #ddd;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    border-radius: 6px;
+    margin-bottom: 10px;
 }
 
 .no-leida {
-    font-weight: bold;
+    background-color: #e6f7ff;
+    border-left: 4px solid #005472;
 }
 
 .leida {
+    background-color: #f9f9f9;
     color: #777;
 }
 
-.markAsRead-btn{
+.notificacion-contenido {
+    max-width: 80%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notificacion-titulo {
+    font-weight: bold;
+    color: #005472;
+    margin-bottom: 4px;
+}
+
+.notificacion-detalle {
+    white-space: pre-line;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.markAsRead-btn {
     border: 1px solid transparent;
     background-color: #005472;
     color: white;
     padding: 0.6rem;
     border-radius: 10px;
     font-weight: bold;
+    cursor: pointer;
+    align-self: center;
 }
 
-.markAsRead-btn:hover{
+.markAsRead-btn:hover {
     background-color: white;
     border-color: #005472;
     color: #005472;

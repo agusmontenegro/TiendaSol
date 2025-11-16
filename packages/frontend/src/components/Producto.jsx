@@ -15,7 +15,6 @@ export default function Producto({ producto = {} }) {
     [producto]
   );
 
-
   return (
     <Box width={"100%"} sx={{ aspectRatio: 1, position: "relative" }}>
       <Stack
@@ -56,7 +55,11 @@ export default function Producto({ producto = {} }) {
       </Stack>
       <img
         style={{ aspectRatio: 1, width: "100%", objectFit: "cover" }}
-        src={ producto.fotos.length > 0 && producto.fotos[0] !== ""?`${BACKEND_URL}/static/${producto.fotos[0].replace('public/', '')}`:"https://placehold.co/350"}
+        src={
+          producto.fotos.length > 0 && producto.fotos[0] !== ""
+            ? `${BACKEND_URL}/${producto.fotos[0]}`
+            : "https://placehold.co/350"
+        }
         alt={`${producto.titulo || "Producto"} Imagen`}
       />
 
@@ -104,10 +107,10 @@ export default function Producto({ producto = {} }) {
   );
 }
 
-export function ProductoSkeleton() {
+export function ProductoSkeleton({ width }) {
   return (
     <Box
-      width={"350px"}
+      width={width}
       sx={{ aspectRatio: 1, display: "flex", flexDirection: "column", gap: 1 }}>
       <Skeleton
         animation="wave"
