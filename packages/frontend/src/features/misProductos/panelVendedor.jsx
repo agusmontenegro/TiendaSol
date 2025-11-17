@@ -11,12 +11,10 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 
-// Importar el formulario de alta de producto (debe estar en el mismo directorio o importado correctamente)
 import FormularioNuevoProducto from './FormularioNuevoProducto'; 
 import GestionProductos from './GestionProductos';
 import MisVentasActivas from './misVentasActivas';
 
-// --- Componente auxiliar para el contenido de la pestaña ---
 const TabPanel = (props) => {
   const { children, value, index, ...other } = props;
   return (
@@ -36,7 +34,6 @@ const TabPanel = (props) => {
   );
 }
 
-// --- Componente Principal ---
 export default function PanelVendedor() {
   const [activeTab, setActiveTab] = useState(0);
 
@@ -71,7 +68,7 @@ export default function PanelVendedor() {
           />
           <Tab 
             icon={<ShoppingCartIcon />} 
-            label="3. Mis Ventas Activas" 
+            label="3. Mis Ventas" 
             id="tab-2" 
             aria-controls="tabpanel-2" 
           />

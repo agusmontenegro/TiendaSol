@@ -51,11 +51,12 @@ export const actualizarEstadoPedido = async (token, nuevoEstado, motivo, pedidoI
           'Content-Type': 'application/json', 
       }
     }
-    await axios.patch(
+    const response = await axios.patch(
       `${BACKEND_URL}/pedidos/${pedidoId}`,
       body,
       config
     )
+    return response.status
   }catch(error){
     throw error
   }

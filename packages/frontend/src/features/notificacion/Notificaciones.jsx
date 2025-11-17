@@ -1,27 +1,19 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import './Notificaciones.css';
 import { useAuth } from "../../context/AuthContext";
-import { obtenerNotificaciones, marcarNotificacionComoLeida } from '../../service/notificaciones';
+import { marcarNotificacionComoLeida } from '../../service/notificaciones'; 
 import { useNotificaciones } from "../../components/notificacion/context/Context";
+import { Pagination, Box, Typography } from '@mui/material';
 
 export default function Notificaciones() {
     const { user } = useAuth();
-    const { notificaciones, setNotificaciones } = useNotificaciones();
-
-    useEffect(() => {
-        if (!user?._id) return;
-
-        const cargarNotificaciones = async () => {
-            try {
-                const response = await obtenerNotificaciones(user._id);
-                setNotificaciones(response.data || []);
-            } catch (error) {
-                alert("Error al cargar notificaciones: " + error);
-            }
-        };
-
-        cargarNotificaciones();
-    }, [user, setNotificaciones]);
+    const { 
+        notificaciones, 
+        setNotificaciones, 
+        pagina, 
+        setPagina, 
+        totalPaginas 
+    } = useNotificaciones(); 
 
     const marcarComoLeida = async (id) => {
         try {
@@ -32,6 +24,10 @@ export default function Notificaciones() {
         } catch (error) {
             alert("Error al marcar como leída: " + error);
         }
+    };
+    
+    const handlePageChange = (event, newPage) => {
+        setPagina(newPage);
     };
 
     return (
@@ -48,7 +44,7 @@ export default function Notificaciones() {
                                 <strong className="notificacion-titulo">{titulo}</strong>
                                 <p className="notificacion-detalle">{detalle}</p>
                             </div>
-                            {n.leida === "false" && (
+                            {(n.leida === "false" || n.leida === false) && (
                                 <button
                                     className="markAsRead-btn"
                                     onClick={() => marcarComoLeida(n._id)}
@@ -60,6 +56,24 @@ export default function Notificaciones() {
                     );
                 })}
             </ul>
+            
+            {totalPaginas > 1 && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                    <Pagination
+                        count={totalPaginas}
+                        page={pagina}
+                        onChange={handlePageChange}
+                        color="primary"
+                    />
+                </Box>
+            )}
+
+            {notificaciones.length === 0 && !user?._id && (
+                <Typography color="text.secondary" sx={{ textAlign: 'center' }}>
+                    No hay notificaciones disponibles.
+                </Typography>
+            )}
+
         </div>
     );
 }

@@ -25,8 +25,9 @@ export class NotificacionService {
 
     if (typeof leidas !== "undefined") {
       filtros.leidas = leidas === "true";
-      filtros.usuarioId = usuarioId;
     }
+    
+    filtros.usuarioId = usuarioId;
 
     const numeroPagina = Math.max(Number(page), 1);
     const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100);
@@ -37,7 +38,7 @@ export class NotificacionService {
       filtros
     );
 
-    const total = await this.notificacionRepository.contarTodos();
+    const total = await this.notificacionRepository.contarTodos(filtros);
     const totalPaginas = Math.ceil(total / elementosXPagina);
 
     return {

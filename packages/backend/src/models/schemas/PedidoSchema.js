@@ -23,7 +23,7 @@ export const itemPedidoSchema = new mongoose.Schema(
     },
   },
   {
-    _id: false, // no lo necesitamos ya que es un subdocumento
+    _id: false,
   }
 );
 
@@ -153,61 +153,29 @@ pedidoSchema.statics.findByComprador = function (compradorId) {
   return this.find({ comprador: compradorId });
 };
 
+pedidoSchema.statics.findByVendedor = async function (vendedorId) {
+  const ProductoModel = mongoose.model('Producto'); 
+  
+  const productosDelVendedor = await ProductoModel.find({ vendedor: vendedorId }).select('_id').lean();
+  const productoIds = productosDelVendedor.map(p => p._id);
+  
+  if (productoIds.length === 0) {
+    return [];
+  }
+  
+  const pedidos = await this.find({
+    'items.producto': { $in: productoIds }
+  });
+  
+  return pedidos;
+};
+
 pedidoSchema.pre(/^find/, function (next) {
-  this.populate("comprador", "");
-  this.populate("historialEstados.usuario", "");
+  this.populate("comprador", "nombre apellido email");
+  this.populate("historialEstados.usuario", "nombre apellido");
   this.populate("items.producto", "");
   next();
 });
-
-// PedidoSchema.js (Agrega este método después de findByComprador)
-
-pedidoSchema.statics.findByVendedor = function (vendedorId) {
-  return this.aggregate([
-    { $unwind: "$items" }, 
-    
-    {
-      $lookup: {
-        from: "productos", // Nombre de la colección de productos (generalmente plural)
-        localField: "items.producto",
-        foreignField: "_id",
-        as: "productoDetalle",
-      },
-    },
-    
-    { $unwind: "$productoDetalle" }, 
-    
-    {
-      $match: {
-        "productoDetalle.vendedor": new mongoose.Types.ObjectId(vendedorId),
-      },
-    },
-    
-    {
-      $group: {
-        _id: "$_id", 
-        comprador: { $first: "$comprador" },
-        total: { $first: "$total" },
-        moneda: { $first: "$moneda" },
-        estado: { $first: "$estado" },
-        fechaDeCreacion: { $first: "$fechaDeCreacion" },
-        historialEstados: { $first: "$historialEstados" },
-        // (Opcional) Recolectar solo los items de este vendedor
-        items: { $push: "$items" } 
-      },
-    },
-    
-    {
-      $lookup: {
-        from: "usuarios", 
-        localField: "comprador",
-        foreignField: "_id",
-        as: "comprador"
-      }
-    },
-    { $unwind: "$comprador" }
-  ]);
-};
 
 pedidoSchema.loadClass(Pedido);
 

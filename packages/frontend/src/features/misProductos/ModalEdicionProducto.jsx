@@ -17,13 +17,11 @@ import {
 import SaveIcon from '@mui/icons-material/Save';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { useCategorias } from '../../hooks/useCategorias';
-import { useAuth } from '../../context/AuthContext';
-import { actualizarProducto } from '../../service/productos';
+
 
 
 const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
     const {data: categorias} = useCategorias();
-    const {user,token} = useAuth(); 
 
     const initialProductCategoryIds = producto.categorias 
         ? producto.categorias.map(c => c._id || c) 
@@ -40,38 +38,32 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
         const tempErrors = {};
         let isValid = true;
         
-        // 1. Validación: Título es obligatorio y no puede ser solo números
         const tituloValue = editedProduct.titulo ? editedProduct.titulo.trim() : '';
         if (tituloValue === '') {
             tempErrors.titulo = "El título es obligatorio.";
             isValid = false;
-        } else if (/^\d+$/.test(tituloValue)) { // Regex: verifica si contiene solo dígitos
+        } else if (/^\d+$/.test(tituloValue)) { 
             tempErrors.titulo = "El título no puede contener solo números.";
             isValid = false;
         }
 
-        // 2. Validación: Precio debe ser un número positivo (y no contener letras)
         const precioValue = editedProduct.precio;
-        // La validación NaN y isFinite captura si se ingresaron letras o si el campo está vacío
         if (isNaN(precioValue) || !isFinite(precioValue) || Number(precioValue) <= 0) {
             tempErrors.precio = "Debe ser un precio válido y positivo (solo números).";
             isValid = false;
         }
 
-        // 3. Validación: Stock debe ser un número entero no negativo (y no contener letras)
         const stockValue = Number(editedProduct.stock);
         if (isNaN(stockValue) || !Number.isInteger(stockValue) || stockValue < 0) {
             tempErrors.stock = "El stock debe ser un número entero no negativo (solo números).";
             isValid = false;
         }
         
-        // 4. Validación: Debe seleccionar al menos una categoría
         if (editedProduct.categorias.length === 0) {
             tempErrors.categorias = "Debes seleccionar al menos una categoría.";
             isValid = false;
         }
 
-        // 5. Validación Adicional: Descripción debe tener un mínimo (ej. 10 caracteres)
         if (editedProduct.descripcion && editedProduct.descripcion.trim().length < 10) {
             tempErrors.descripcion = "La descripción debe tener al menos 10 caracteres.";
             isValid = false;
@@ -131,7 +123,7 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
           formDataParaAxios.append('categorias[]', catId); 
       });
 
-      onSave(formDataParaAxios, producto._i d); 
+      onSave(formDataParaAxios, producto._id); 
       onClose();
     };
 
@@ -144,7 +136,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
         <DialogContent dividers>
           <Box component="form" sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: 1 }}>
 
-            {/* Campo Título con Validación */}
             <TextField
               label="Título"
               name="titulo"
@@ -156,7 +147,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
               helperText={errors.titulo}
             />
             
-            {/* Campo Descripción con Validación */}
             <TextField
               label="Descripción"
               name="descripcion"
@@ -170,7 +160,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
             />
             
             <Stack direction="row" spacing={2}>
-              {/* Campo Precio con Validación */}
               <TextField
                   label={`Precio (${editedProduct.moneda})`}
                   name="precio"
@@ -182,7 +171,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
                   error={!!errors.precio}
                   helperText={errors.precio}
               />
-              {/* Campo Stock con Validación */}
               <TextField
                   label="Stock Disponible"
                   name="stock"
@@ -196,7 +184,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
               />
             </Stack>
 
-            {/* Gestión de Categorías con Validación */}
             <Typography variant="subtitle1" sx={{ mt: 1 }}>
               Categorías
               {!!errors.categorias && (
@@ -223,7 +210,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
             
             <Divider />
 
-            {/* Subida de Múltiples Imágenes */}
             <Typography variant="subtitle1" sx={{ mt: 1 }}>
               Actualizar Imágenes
             </Typography>
@@ -243,7 +229,6 @@ const ModalEdicionProducto = ({ open, onClose, producto, onSave }) => {
                 />
             </Button>
             
-            {/* Campo Activo */}
             <FormControlLabel
                 control={
                     <Checkbox

@@ -2,13 +2,14 @@ import axios from "axios";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
-export const obtenerNotificaciones = async (usuarioId) => {
+export const obtenerNotificaciones = async (usuarioId, page = 1, limit = 10) => {
     try {
         const token = localStorage.getItem("token");
 
         const response = await axios.get(
             `${BACKEND_URL}/usuarios/${usuarioId}/notificaciones`,
             {
+                params: { page, limit },
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
@@ -17,10 +18,10 @@ export const obtenerNotificaciones = async (usuarioId) => {
 
         return response.data;
     } catch (error) {
-        alert("Error al obtener notificaciones: " + error);
         throw error;
     }
 };
+
 
 export const marcarNotificacionComoLeida = async (id) => {
     try {

@@ -25,7 +25,7 @@ export default function ModalItems({ open, handleClose, pedido }) {
       <DialogTitle>Lista de Items del pedido: {pedido._id.substring(0, 8)}</DialogTitle>
 
       <DialogContent dividers>
-        <List disablePadding> {/* disablePadding para que los items llenen el ancho */}
+        <List disablePadding>
           {pedido.items.map((item, index) => (
             <React.Fragment key={item.producto._id}>
               <ListItem

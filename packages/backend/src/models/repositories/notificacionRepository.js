@@ -1,4 +1,6 @@
-import { NotificacionModel } from "../schemas/NotificacionSchema.js";
+ import { NotificacionModel } from "../schemas/NotificacionSchema.js";
+
+
 
 export class NotificacionRepository {
   async buscarPorId(id) {
@@ -55,8 +57,17 @@ export class NotificacionRepository {
     return notificaciones;
   }
 
-  async contarTodos() {
-    const cantidadNotificaciones = await NotificacionModel.estimatedDocumentCount()
+  async contarTodos(filtros = {}) {
+    const { usuarioId, leidas } = filtros;
+    let query = {};
+
+    if (leidas)
+      query.leida = leidas;
+      
+    if (usuarioId)
+      query['usuarioDestino'] = usuarioId;
+      
+    const cantidadNotificaciones = await NotificacionModel.countDocuments(query);
     return cantidadNotificaciones;
   }
 }
