@@ -7,7 +7,7 @@ import {
   Avatar,
   List,
   ListItem,
-  ListItemText, // Aún útil para la estructura de texto, pero sin auto-alineación central
+  ListItemText,
   ListItemAvatar,
   Divider,
   Typography,
@@ -27,44 +27,41 @@ export default function ModalItems({ open, handleClose, pedido }) {
       <DialogContent dividers>
         <List disablePadding>
           {pedido.items.map((item, index) => (
-            <React.Fragment key={item.producto._id}>
+            <React.Fragment key={item.producto?._id}>
               <ListItem
-                alignItems="flex-start" // 🔑 Alinea el contenido al inicio (arriba)
-                sx={{ 
-                    py: 1.5,
-                    display: 'flex', 
-                    justifyContent: 'space-between', // Espacia Avatar/Texto del Precio/Cantidad
-                }} 
+                alignItems="flex-start"
+                sx={{
+                  py: 1.5,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }}
               >
-                {/* Contenedor Izquierdo: Foto, Título, Descripción */}
-                <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, pr: 2 }}> {/* Añade padding a la derecha */}
-                  <ListItemAvatar sx={{ minWidth: 60, mr: 1.5 }}> {/* Margen a la derecha del Avatar */}
-                    <Avatar 
-                      variant="rounded" 
-                      src={`${API_URL}/${item.producto.fotos[0]}`} 
-                      alt={item.producto.titulo}
-                      sx={{ width: 50, height: 50 }} // Tamaño fijo para la foto
+                <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, pr: 2 }}>
+                  <ListItemAvatar sx={{ minWidth: 60, mr: 1.5 }}>
+                    <Avatar
+                      variant="rounded"
+                      src={item.producto?.fotos?.[0] ? `${API_URL}/${item.producto.fotos[0]}` : undefined}
+                      alt={item.producto?.titulo}
+                      sx={{ width: 50, height: 50 }}
                     />
                   </ListItemAvatar>
-                  
-                  {/* Contenedor del Título y Descripción */}
-                  <Box sx={{ flexGrow: 1, textAlign: 'left' }}> {/* 🔑 Alinear a la izquierda */}
+
+                  <Box sx={{ flexGrow: 1, textAlign: 'left' }}>
                     <Typography variant="body1" fontWeight="bold">
-                      {item.producto.titulo}
+                      {item.producto?.titulo}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      {item.producto.descripcion ? item.producto.descripcion.substring(0, 70) + '...' : ''} {/* Descripción un poco más larga */}
+                      {item.producto?.descripcion ? item.producto.descripcion.substring(0, 70) + '...' : ''}
                     </Typography>
                   </Box>
                 </Box>
 
-                {/* Contenedor Derecho: Cantidad x Precio, y Total */}
-                <Box sx={{ textAlign: 'right', minWidth: 120 }}> {/* minWidth para asegurar espacio */}
+                <Box sx={{ textAlign: 'right', minWidth: 120 }}>
                   <Typography fontWeight="bold" variant="body2">
-                      {item.cantidad} x ${item.precioUnitario.toFixed(2)}
+                    {item.cantidad} x ${item.precioUnitario.toFixed(2)}
                   </Typography>
                   <Typography fontWeight="bold" variant="subtitle1" sx={{ mt: 0.5 }}>
-                      Total: ${ (item.cantidad * item.precioUnitario).toFixed(2) }
+                    Total: ${(item.cantidad * item.precioUnitario).toFixed(2)}
                   </Typography>
                 </Box>
               </ListItem>
@@ -81,8 +78,8 @@ export default function ModalItems({ open, handleClose, pedido }) {
             justifyContent: 'space-between',
             alignItems: 'center',
             px: 1,
-            py: 1, // Añadido padding vertical para el total
-            backgroundColor: 'action.hover', // Fondo sutil para el total
+            py: 1,
+            backgroundColor: 'action.hover',
             borderRadius: 1
           }}
         >
@@ -93,8 +90,8 @@ export default function ModalItems({ open, handleClose, pedido }) {
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ p: 2 }}> {/* Padding para los botones */}
-        <Button onClick={handleClose} color="primary" variant="contained"> {/* Botón primario */}
+      <DialogActions sx={{ p: 2 }}>
+        <Button onClick={handleClose} color="primary" variant="contained">
           Cerrar
         </Button>
       </DialogActions>

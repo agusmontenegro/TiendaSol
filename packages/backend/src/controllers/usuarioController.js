@@ -11,7 +11,7 @@ export class UsuarioController {
 
   async obtenerNotificaciones(req, res) {
     const { usuarioId } = req.params;
-    const { page = 1, limit = 10, leidas = false } = req.query;
+    const { page = 1, limit = 10, leidas } = req.query;
 
     if (!usuarioId) throw new CampoRequerido("usuarioId");
     if (!isValidObjectId(usuarioId)) throw new FormatoInvalido("usuarioId");
@@ -101,7 +101,7 @@ export class UsuarioController {
     res.status(200).json(historialPedidos);
   }
 
-    async obtenerHistorialDePedidosVendedor(req, res) {
+  async obtenerHistorialDePedidosVendedor(req, res) {
     const usuario = req.usuario;
     console.log(usuario)
     const historialPedidos =

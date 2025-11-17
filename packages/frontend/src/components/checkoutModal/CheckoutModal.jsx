@@ -114,7 +114,7 @@ export default function CheckoutModal({ open, onClose }) {
                         color="primary"
                         disabled={loading}
                     >
-                        {loading ? <CircularProgress size={24} /> : "Confirmar pedido"}
+                        {loading ? <CircularProgress size={24} /> : "Realizar pedido"}
                     </Button>
                 </DialogActions>
             </Dialog>

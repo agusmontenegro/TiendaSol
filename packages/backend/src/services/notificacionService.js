@@ -24,19 +24,28 @@ export class NotificacionService {
     const filtros = {};
 
     if (typeof leidas !== "undefined") {
-      filtros.leidas = leidas === "true";
+      if (leidas === "true" || leidas === true) {
+        filtros.leida = true;
+      } else if (leidas === "false" || leidas === false) {
+        filtros.leida = false;
+      }
     }
-    
+
     filtros.usuarioId = usuarioId;
 
     const numeroPagina = Math.max(Number(page), 1);
     const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100);
 
     const notificaciones = await this.notificacionRepository.buscarPorPagina(
-      page,
+      numeroPagina,
       limit,
       filtros
     );
+
+    const totalNoLeidas = await this.notificacionRepository.contarTodos({
+      usuarioId,
+      leida: false,
+    });
 
     const total = await this.notificacionRepository.contarTodos(filtros);
     const totalPaginas = Math.ceil(total / elementosXPagina);
@@ -46,6 +55,7 @@ export class NotificacionService {
       perPage: elementosXPagina,
       total: total,
       totalPaginas: totalPaginas,
+      totalNoLeidas: totalNoLeidas,
       data: notificaciones,
     };
   }

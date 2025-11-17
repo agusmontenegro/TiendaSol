@@ -1,4 +1,4 @@
- import { NotificacionModel } from "../schemas/NotificacionSchema.js";
+import { NotificacionModel } from "../schemas/NotificacionSchema.js";
 
 
 
@@ -41,33 +41,38 @@ export class NotificacionRepository {
   }
 
   async buscarPorPagina(page, limit, filtros) {
-    const { usuarioId, leidas } = filtros;
+    const { usuarioId, leida } = filtros;
     let query = {};
 
-    if (leidas)
-      query.leida = leidas;
+    if (typeof leida !== "undefined") {
+      query.leida = leida;
+    }
 
     if (usuarioId)
       query['usuarioDestino'] = usuarioId;
 
     const skip = (page - 1) * limit;
     const notificaciones = await NotificacionModel.find(query)
+      .sort({ fechaAlta: -1 })
       .limit(limit)
       .skip(skip);
     return notificaciones;
   }
 
   async contarTodos(filtros = {}) {
-    const { usuarioId, leidas } = filtros;
+    const { usuarioId, leida } = filtros;
     let query = {};
 
-    if (leidas)
-      query.leida = leidas;
-      
-    if (usuarioId)
-      query['usuarioDestino'] = usuarioId;
-      
+    if (typeof leida !== "undefined") {
+      query.leida = leida;
+    }
+
+    if (usuarioId) {
+      query.usuarioDestino = usuarioId;
+    }
+
     const cantidadNotificaciones = await NotificacionModel.countDocuments(query);
     return cantidadNotificaciones;
   }
+
 }

@@ -12,7 +12,7 @@ export const notificacionSchema = new mongoose.Schema({
     required: false,
   },
   leida: {
-    type: String,
+    type: Boolean,
     default: false,
   },
   fechaAlta: {

@@ -54,7 +54,7 @@ export class FactoryNotificacion {
 
     return new Notificacion({
       usuarioDestino,
-      mensaje,
+      mensaje: "Pedido " + pedido._id + ": " + mensaje,
       fechaAlta: new Date().toISOString(),
     });
   }
@@ -83,7 +83,7 @@ export class FactoryNotificacion {
 
     return new Notificacion({
       usuarioDestino: vendedor,
-      mensaje,
+      mensaje: "Pedido " + pedido._id + ": " + mensaje,
       fechaAlta: new Date(),
     });
   }

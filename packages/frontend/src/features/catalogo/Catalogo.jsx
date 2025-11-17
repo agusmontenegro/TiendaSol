@@ -424,7 +424,6 @@ const FiltrosModal = ({
               Aplicar Filtros
             </Button>
           </Stack>
-          .replace('public/', '')
         </CardContent>
       </Card>
     </Modal>

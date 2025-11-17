@@ -74,8 +74,6 @@ export default function GestionProductos() {
 
   const productsPerPage = isLarge ? 4 : isMedium ? 3 : isSmall ? 2 : 1;
 
-  // --- Handlers de Carrusel ---
-
   const handleNextProduct = () => {
     setCarouselIndex((prevIndex) => {
       const maxIndex = Math.max(0, productos.length - productsPerPage);
