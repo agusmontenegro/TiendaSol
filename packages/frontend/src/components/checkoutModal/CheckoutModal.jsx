@@ -57,7 +57,7 @@ export default function CheckoutModal({ open, onClose }) {
                 moneda: "peso_arg",
             });
 
-            setSnackbar({ open: true, message: "¡Pedido creado con éxito!", severity: "success" });
+            setSnackbar({ open: true, message: "¡Pedido creado con éxito! Recibirás una notificación cuando el vendedor confirme el envío", severity: "success" });
             vaciarCarrito();
             onClose();
         } catch (error) {

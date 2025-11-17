@@ -19,7 +19,7 @@ export class PedidoService {
     this.productoService = productoService
   }
 
-  async buscarTodos(page, limit, filtros,usuario) {
+  async buscarTodos(page, limit, filtros, usuario) {
     const numeroPagina = Math.max(Number(page), 1);
     const elementosXPagina = Math.min(Math.max(Number(limit), 1), 100);
 
@@ -65,7 +65,7 @@ export class PedidoService {
       pedido.agregarItem(item);
     }
 
-        //Verifico que cada uno de los items existan  y si existen los agrego 
+    //Verifico que cada uno de los items existan  y si existen los agrego 
     if (!Array.isArray(nuevoPedidoJSON.items) || nuevoPedidoJSON.items.length === 0)
       throw new CampoRequerido("items")
 
@@ -73,7 +73,7 @@ export class PedidoService {
 
     await this.productoService.actualizarStock(pedido)
     const pedidoCreado = await this.pedidoRepository.crear(pedido);
-    await this.notificacionService.notificarSegunEstado(pedido, pedidoCreado.estado);
+    await this.notificacionService.notificarSegunEstado(pedidoCreado, pedidoCreado.estado);
 
     return pedidoCreado;
   }
@@ -91,7 +91,7 @@ export class PedidoService {
     return await this.pedidoRepository.buscarPorUsuario(usuarioId);
   }
 
-    async buscarPorVendedor(usuarioId) {
+  async buscarPorVendedor(usuarioId) {
     return await this.pedidoRepository.buscarPorVendedor(usuarioId);
   }
 
@@ -109,7 +109,7 @@ export class PedidoService {
       throw new RecursoNoExistente("Usuario", usuario.id);
     }
 
-    if(pedido.comprador.id !== usuarioSolicitador.id && usuario.tipo !== TipoUsuario.VENDEDOR){
+    if (pedido.comprador.id !== usuarioSolicitador.id && usuario.tipo !== TipoUsuario.VENDEDOR) {
       throw new PermisoDenegado(usuario.tipo, "modificar un pedido que no te pertenece");
     }
 
